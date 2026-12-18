@@ -1,41 +1,47 @@
+@import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 :root {
   color-scheme: light;
-  --card: oklch(1 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --muted: oklch(0.97 0 0);
-  --border: oklch(0.922 0 0);
 
-  --primary: oklch(0.205 0 0);
-  --secondary: oklch(0.97 0 0);
-  --accent: oklch(0.97 0 0);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+
+  --primary: #22C55E;
+  --primary-foreground: #FFFFFF;
+  --secondary: #16A34A;
+  --secondary-foreground: #FFFFFF;
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
+  --accent: #84CC16;
+  --accent-foreground: #1A2E05;
+
   --destructive: oklch(0.577 0.245 27.325);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: #E2E8F0;
+  --input: #E2E8F0;
+  --ring: #22C55E;
+
+  --chart-1: #22C55E;
+  --chart-2: #16A34A;
+  --chart-3: #84CC16;
+  --chart-4: #0F766E;
+  --chart-5: #65A30D;
+
   --radius: 0.625rem;
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
+  --sidebar: #F1F5F9;
+  --sidebar-foreground: #0F172A;
+  --sidebar-primary: #22C55E;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #DCFCE7;
+  --sidebar-accent-foreground: #166534;
+  --sidebar-border: #E2E8F0;
+  --sidebar-ring: #22C55E;
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -43,39 +49,41 @@
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.145 0 0);
-  --card: oklch(0.205 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --background: #0B1410;
+  --foreground: #F1F5F3;
+  --card: #14221A;
+  --card-foreground: #F1F5F3;
+  --popover: #14221A;
+  --popover-foreground: #F1F5F3;
 
-  --foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --border: oklch(1 0 0 / 10%);
+  --primary: #22C55E;
+  --primary-foreground: #052E16;
+  --secondary: #16A34A;
+  --secondary-foreground: #F0FDF4;
+  --muted: #1A2B22;
+  --muted-foreground: #A1B5A8;
+  --accent: #84CC16;
+  --accent-foreground: #14210A;
 
-  --primary: oklch(0.922 0 0);
-  --secondary: oklch(0.269 0 0);
-  --accent: oklch(0.269 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: #263B2E;
+  --input: #2D4235;
+  --ring: #22C55E;
+
+  --chart-1: #4ADE80;
+  --chart-2: #22C55E;
+  --chart-3: #A3E635;
+  --chart-4: #2DD4BF;
+  --chart-5: #86EFAC;
+
+  --sidebar: #101C16;
+  --sidebar-foreground: #F1F5F3;
+  --sidebar-primary: #22C55E;
+  --sidebar-primary-foreground: #052E16;
+  --sidebar-accent: #1A3026;
+  --sidebar-accent-foreground: #DCFCE7;
+  --sidebar-border: #263B2E;
+  --sidebar-ring: #22C55E;
 }
 
 @theme inline {
