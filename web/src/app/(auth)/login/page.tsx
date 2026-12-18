@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { FormEvent } from "react";
-import { ArrowRight, Leaf, Mail, Recycle } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, Leaf, LoaderCircle, Mail, Recycle } from "lucide-react";
 
 import { AuthTextField } from "@/components/auth/auth-text-field";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth-client";
 
 const EMAIL_FIELD = {
   id: "email",
@@ -27,16 +28,34 @@ const EMAIL_FIELD = {
 } as const;
 
 const LoginPage = () => {
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsSubmitting(true);
 
-    const formData = new FormData(event.currentTarget);
-    const payload = {
-      email: formData.get("email"),
-      password: formData.get("password"),
-    };
+    try {
+      const formData = new FormData(event.currentTarget);
+      const payload = {
+        email: formData.get("email"),
+        password: formData.get("password"),
+      };
 
-    console.log("Login form data:", payload);
+      const { data, error } = await authClient.signIn.email({
+        email: payload.email as string,
+        password: payload.password as string,
+        rememberMe: true,
+        callbackURL: "/dashboard",
+      });
+
+      if (error) {
+        console.log(error);
+      } else {
+        console.log(data);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -54,14 +73,17 @@ const LoginPage = () => {
             Sign in to your account
           </h1>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Continue tracking pickups, rewards, and all your recycling activity in one place.
+            Continue tracking pickups, rewards, and all your recycling activity
+            in one place.
           </p>
         </div>
 
         <Card className="shadow-sm">
           <CardHeader className="sr-only">
             <CardTitle>Login</CardTitle>
-            <CardDescription>Sign in to your Greenify World account.</CardDescription>
+            <CardDescription>
+              Sign in to your Greenify World account.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <GoogleSignInButton
@@ -81,15 +103,32 @@ const LoginPage = () => {
               <AuthTextField {...EMAIL_FIELD} />
               <PasswordField placeholder="Enter your password" />
 
-              <Button type="submit" className="h-10 w-full gap-2">
-                Sign in
-                <ArrowRight className="size-4" />
+              <Button
+                type="submit"
+                className="h-10 w-full gap-2"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin" />
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    Sign in
+                    <ArrowRight className="size-4" />
+                  </>
+                )}
               </Button>
             </form>
 
             <p className="text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="/register" className="font-medium text-primary hover:underline">
+              <Link
+                href="/register"
+                className="font-medium text-primary hover:underline"
+              >
                 Register
               </Link>
             </p>
