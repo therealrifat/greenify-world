@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import type { FormEvent } from "react";
-import { ArrowRight, Leaf, Mail, Phone, Recycle, User } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import {
+  ArrowRight,
+  Leaf,
+  LoaderCircle,
+  Mail,
+  Phone,
+  Recycle,
+  User,
+} from "lucide-react";
 
 import { AuthTextField } from "@/components/auth/auth-text-field";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
@@ -47,30 +55,40 @@ const FORM_FIELDS = [
 ] as const;
 
 const RegisterPage = () => {
-  const handleRegister =  async(event: FormEvent<HTMLFormElement>) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsSubmitting(true);
 
-    const formData = new FormData(event.currentTarget);
-    const payload = {
-      fullName: formData.get("fullName"),
-      email: formData.get("email"),
-      phoneNumber: formData.get("phoneNumber"),
-      password: formData.get("password"),
-    };
+    try {
+      const formData = new FormData(event.currentTarget);
+      const payload = {
+        fullName: formData.get("fullName"),
+        email: formData.get("email"),
+        phoneNumber: formData.get("phoneNumber"),
+        password: formData.get("password"),
+      };
 
-    const { data, error } = await authClient.signUp.email({
+      const { data, error } = await authClient.signUp.email({
         email: payload.email as string,
         password: payload.password as string,
         name: payload.fullName as string,
-        phone: payload.phoneNumber as string
-    })
+        phone: payload.phoneNumber as string,
+      });
 
-    if(!error){
-      console.log(data)
-      redirect('/dashboard')
+      if (!error) {
+        console.log(data);
+        redirect("/dashboard");
+      }
+      if(!data){
+        console.log(error)
+      }
+
+      console.log("Register form data:", payload);
+    } finally {
+      setIsSubmitting(false);
     }
-   
-    console.log("Register form data:", payload);
   };
 
   return (
@@ -122,9 +140,23 @@ const RegisterPage = () => {
                 minLength={8}
               />
 
-              <Button type="submit" className="h-10 w-full gap-2">
-                Create account
-                <ArrowRight className="size-4" />
+              <Button
+                type="submit"
+                className="h-10 w-full gap-2"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin" />
+                    Creating account...
+                  </>
+                ) : (
+                  <>
+                    Create account
+                    <ArrowRight className="size-4" />
+                  </>
+                )}
               </Button>
             </form>
 
