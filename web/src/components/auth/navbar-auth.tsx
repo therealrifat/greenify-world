@@ -6,6 +6,7 @@ import { cn } from "cn";
 
 import { buttonVariants } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardHref } from "@/lib/dashboard";
 import { GuestAuthActions } from "@/components/auth/guest-auth-actions";
 import { UserMenu } from "@/components/auth/user-menu";
 
@@ -27,7 +28,7 @@ export function NavbarAuth({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
       <Link
-        href="/dashboard"
+        href={getDashboardHref(session.user.role)}
         onClick={onNavigate}
         className={cn(buttonVariants({ variant: "outline", size: "sm" }), "justify-center gap-2")}
       >
