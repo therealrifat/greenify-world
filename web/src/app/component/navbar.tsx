@@ -6,7 +6,8 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { NavbarAuth } from "@/components/auth/navbar-auth";
+import { Button } from "@/components/ui/button";
 import { cn } from "cn";
 
 const NAV_LINKS = [
@@ -62,27 +63,6 @@ function NavLink({
   );
 }
 
-function AuthButtons({ onNavigate }: { onNavigate?: () => void }) {
-  return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <Link
-        href="/login"
-        onClick={onNavigate}
-        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "justify-center")}
-      >
-        Login
-      </Link>
-      <Link
-        href="/register"
-        onClick={onNavigate}
-        className={cn(buttonVariants({ size: "sm" }), "justify-center")}
-      >
-        Register
-      </Link>
-    </div>
-  );
-}
-
 const Navbar = () => {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -109,7 +89,7 @@ const Navbar = () => {
         </div>
 
         <div className="hidden md:block">
-          <AuthButtons />
+          <NavbarAuth />
         </div>
 
         <Button
@@ -139,7 +119,7 @@ const Navbar = () => {
             ))}
           </div>
           <div className="mt-4 border-t border-border pt-4">
-            <AuthButtons onNavigate={closeMenu} />
+            <NavbarAuth onNavigate={closeMenu} />
           </div>
         </div>
       )}
