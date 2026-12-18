@@ -16,6 +16,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth-client";
+import { redirect } from "next/navigation";
 
 const FORM_FIELDS = [
   {
@@ -45,7 +47,7 @@ const FORM_FIELDS = [
 ] as const;
 
 const RegisterPage = () => {
-  const handleRegister = (event: FormEvent<HTMLFormElement>) => {
+  const handleRegister =  async(event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
@@ -56,6 +58,18 @@ const RegisterPage = () => {
       password: formData.get("password"),
     };
 
+    const { data, error } = await authClient.signUp.email({
+        email: payload.email as string,
+        password: payload.password as string,
+        name: payload.fullName as string,
+        phone: payload.phoneNumber as string
+    })
+
+    if(!error){
+      console.log(data)
+      redirect('/dashboard')
+    }
+   
     console.log("Register form data:", payload);
   };
 
