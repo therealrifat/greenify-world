@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Leaf, LoaderCircle, Mail, Recycle } from "lucide-react";
+import { ArrowRight, Leaf, LoaderCircle, Mail } from "lucide-react";
 
 import { AuthTextField } from "@/components/auth/auth-text-field";
+import { BrandLogo } from "@/components/brand-logo";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
@@ -66,9 +67,7 @@ const LoginPage = () => {
             <Leaf className="size-3.5" />
             Welcome back to Greenify World
           </span>
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-            <Recycle className="size-6" />
-          </div>
+          <BrandLogo className="mb-3 size-14" priority />
           <h1 className="text-3xl font-semibold tracking-tight text-foreground">
             Sign in to your account
           </h1>

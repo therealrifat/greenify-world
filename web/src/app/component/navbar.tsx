@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, Recycle, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
 
@@ -23,9 +24,7 @@ const BRAND = {
 function Brand() {
   return (
     <Link href={BRAND.href} className="flex items-center gap-2" aria-label={BRAND.name}>
-      <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-        <Recycle className="size-5" />
-      </span>
+      <BrandLogo className="size-9" priority />
       <span className="flex flex-col leading-none">
         <span className="text-base font-semibold tracking-tight text-foreground">
           Greenify
