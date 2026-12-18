@@ -1,20 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Leaf,
-  LockKeyhole,
-  Mail,
-  Phone,
-  Recycle,
-  User,
-} from "lucide-react";
+import type { FormEvent } from "react";
+import { ArrowRight, Leaf, Mail, Phone, Recycle, User } from "lucide-react";
 
+import { AuthTextField } from "@/components/auth/auth-text-field";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
+import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,8 +15,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 const FORM_FIELDS = [
@@ -54,29 +44,7 @@ const FORM_FIELDS = [
   },
 ] as const;
 
-function TextField({ id, label, type, placeholder, autoComplete, Icon }: (typeof FORM_FIELDS)[number]) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <div className="relative">
-        <Icon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          id={id}
-          name={id}
-          type={type}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
-          className="h-10 pl-9"
-          required
-        />
-      </div>
-    </div>
-  );
-}
-
 const RegisterPage = () => {
-  const [showPassword, setShowPassword] = useState(false);
-
   const handleRegister = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -131,33 +99,14 @@ const RegisterPage = () => {
 
             <form className="space-y-4" onSubmit={handleRegister}>
               {FORM_FIELDS.map((field) => (
-                <TextField key={field.id} {...field} />
+                <AuthTextField key={field.id} {...field} />
               ))}
 
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                  <LockKeyhole className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="password"
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="At least 8 characters"
-                    autoComplete="new-password"
-                    className="h-10 pr-10 pl-9"
-                    minLength={8}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((visible) => !visible)}
-                    className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                  >
-                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                  </button>
-                </div>
-              </div>
+              <PasswordField
+                placeholder="At least 8 characters"
+                autoComplete="new-password"
+                minLength={8}
+              />
 
               <Button type="submit" className="h-10 w-full gap-2">
                 Create account
