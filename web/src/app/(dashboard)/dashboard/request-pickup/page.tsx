@@ -2,27 +2,62 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { CategoryPicker } from "@/components/dashboard/category-picker";
 import { CategoryQuantityForm } from "@/components/dashboard/category-quantity-form";
+import { PickupInformationForm } from "@/components/dashboard/pickup-information-form";
 import { PickupStepper } from "@/components/dashboard/pickup-stepper";
+import { ReviewRequest } from "@/components/dashboard/review-request";
+import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
+import { DEMO_ACTIVE_AREAS } from "@/lib/areas";
 import { DEMO_CATEGORIES } from "@/lib/categories";
+import {
+  buildPickupRequestPayload,
+  type PickupInformation,
+} from "@/lib/request-pickup";
 import { PICKUP_STEPS } from "@/lib/request-pickup-steps";
+import { getUserId } from "@/lib/user";
 
 const CATEGORY_STEP = 0;
 const QUANTITY_STEP = 1;
+const PICKUP_INFO_STEP = 2;
+const REVIEW_STEP = 3;
+
+const INITIAL_PICKUP_INFO: PickupInformation = {
+  address: "",
+  areaId: "",
+  pickupDate: "",
+  timeSlot: "",
+  instructions: "",
+};
 
 const RequestPickUp = () => {
+  const { data: session } = authClient.useSession();
   const [step, setStep] = useState(CATEGORY_STEP);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, string>>({});
+  const [pickupInfo, setPickupInfo] =
+    useState<PickupInformation>(INITIAL_PICKUP_INFO);
 
   const selectedCategories = DEMO_CATEGORIES.filter((category) =>
     selectedIds.includes(category.id),
   );
+  const customerId = getUserId(session);
 
   function handleQuantityChange(id: string, value: string) {
     setQuantities((current) => ({ ...current, [id]: value }));
+  }
+
+  function handleSubmitRequest() {
+    const payload = buildPickupRequestPayload(
+      selectedCategories,
+      quantities,
+      pickupInfo,
+      DEMO_ACTIVE_AREAS,
+      customerId,
+    );
+
+    console.log("Pickup request payload:", payload);
   }
 
   return (
@@ -35,11 +70,10 @@ const RequestPickUp = () => {
           </p>
         </div>
 
-          <PickupStepper steps={PICKUP_STEPS} currentStep={step} />
-
+        <PickupStepper steps={PICKUP_STEPS} currentStep={step} />
       </div>
 
-      {step === CATEGORY_STEP ? (
+      {step === CATEGORY_STEP && (
         <div className="space-y-4">
           <CategoryPicker
             categories={DEMO_CATEGORIES}
@@ -55,14 +89,36 @@ const RequestPickUp = () => {
             </Button>
           </div>
         </div>
-      ) : (
+      )}
+
+      {step === QUANTITY_STEP && (
         <CategoryQuantityForm
           categories={selectedCategories}
           quantities={quantities}
           onQuantityChange={handleQuantityChange}
           onBack={() => setStep(CATEGORY_STEP)}
-          // TODO: open the pickup information step when it is implemented.
-          onNext={() => undefined}
+          onNext={() => setStep(PICKUP_INFO_STEP)}
+        />
+      )}
+
+      {step === PICKUP_INFO_STEP && (
+        <PickupInformationForm
+          value={pickupInfo}
+          areas={DEMO_ACTIVE_AREAS}
+          onChange={setPickupInfo}
+          onBack={() => setStep(QUANTITY_STEP)}
+          onNext={() => setStep(REVIEW_STEP)}
+        />
+      )}
+
+      {step === REVIEW_STEP && (
+        <ReviewRequest
+          categories={selectedCategories}
+          quantities={quantities}
+          pickupInfo={pickupInfo}
+          areas={DEMO_ACTIVE_AREAS}
+          onBack={() => setStep(PICKUP_INFO_STEP)}
+          onSubmit={handleSubmitRequest}
         />
       )}
     </div>

@@ -10,7 +10,7 @@ type PickupStepperProps = {
 
 export function PickupStepper({ steps, currentStep }: PickupStepperProps) {
   return (
-    <ol className="flex w-full items-start gap-2 overflow-x-auto pb-1">
+    <ol className="mx-auto flex w-full max-w-4xl items-start gap-2 overflow-x-auto pb-1">
       {steps.map((step, index) => {
         const isComplete = index < currentStep;
         const isActive = index === currentStep;

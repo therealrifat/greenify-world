@@ -9,6 +9,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Category } from "@/lib/categories";
+import { formatCurrency, getQuantity } from "@/lib/request-pickup";
 
 type CategoryQuantityFormProps = {
   categories: Category[];
@@ -18,11 +19,6 @@ type CategoryQuantityFormProps = {
   onNext: () => void;
 };
 
-function parseQuantity(value: string) {
-  const amount = Number(value);
-  return Number.isFinite(amount) && amount > 0 ? amount : 0;
-}
-
 export function CategoryQuantityForm({
   categories,
   quantities,
@@ -31,7 +27,7 @@ export function CategoryQuantityForm({
   onNext,
 }: CategoryQuantityFormProps) {
   const rows = categories.map((category) => {
-    const amount = parseQuantity(quantities[category.id] ?? "");
+    const amount = getQuantity(quantities, category.id);
     return {
       category,
       amount,
@@ -84,7 +80,7 @@ export function CategoryQuantityForm({
               <div className="text-right">
                 <p className="text-xs text-muted-foreground">Estimate</p>
                 <p className="font-semibold text-primary">
-                  ${estimate.toFixed(2)}
+                  {formatCurrency(estimate)}
                 </p>
               </div>
             </div>
@@ -93,7 +89,7 @@ export function CategoryQuantityForm({
         <CardFooter className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">Estimated total</span>
           <span className="text-lg font-semibold text-primary">
-            ${total.toFixed(2)}
+            {formatCurrency(total)}
           </span>
         </CardFooter>
       </Card>
