@@ -1,0 +1,8 @@
+import { Router } from "express";
+import adminController from "./admin.controller.js";
+
+export const adminRouter = Router()
+
+
+adminRouter.get('/users', adminController.getUsersList)
+
