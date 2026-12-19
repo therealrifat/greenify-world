@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Boxes,
   ClipboardList,
   CreditCard,
   LayoutDashboard,
@@ -28,10 +29,11 @@ export const DASHBOARD_NAV: Record<AppRole, DashboardNavSection> = {
     label: "Customer",
     items: [
       { title: "Overview", href: ROLE_DASHBOARD_PATHS.customer, icon: LayoutDashboard },
-      { title: "Request pickup", href: "/dashboard/request-pickup", icon: Truck },
-      { title: "Payment", href: "/dashboard/payment", icon: CreditCard },
+      { title: "Request Pickup", href: "/dashboard/request-pickup", icon: Truck },
+      { title: "My Requests", href: "/dashboard/requests", icon: Boxes },
+      { title: "Payments", href: "/dashboard/payments", icon: CreditCard },
       { title: "Profile", href: "/dashboard/profile", icon: UserRound },
-      { title: "Profiles", href: "/dashboard/profiles", icon: UserRound },
+
     ],
   },
   operator: {
