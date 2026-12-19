@@ -25,14 +25,13 @@ export type PickupRequestPayload = {
   payment: string;
   customerId: string;
   request: string;
-  pickup: {
-    address: string;
-    areaId: string;
-    areaName: string;
-    pickupDate: string;
-    timeSlot: string;
-    instructions: string;
-  };
+
+  address: string;
+  areaId: string;
+  areaName: string;
+  pickupDate: string;
+  timeSlot: string;
+  instructions: string;
 };
 
 export function getQuantity(quantities: Quantities, id: string) {
@@ -40,7 +39,10 @@ export function getQuantity(quantities: Quantities, id: string) {
   return Number.isFinite(amount) && amount > 0 ? amount : 0;
 }
 
-export function getCategoryEstimate(category: Category, quantities: Quantities) {
+export function getCategoryEstimate(
+  category: Category,
+  quantities: Quantities,
+) {
   return getQuantity(quantities, category.id) * category.pricePerKg;
 }
 
@@ -81,13 +83,11 @@ export function buildPickupRequestPayload(
     payment: "UNPAID",
     request: "REQUESTED",
     customerId,
-    pickup: {
-      address: pickupInfo.address.trim(),
-      areaId: pickupInfo.areaId,
-      areaName: getAreaName(areas, pickupInfo.areaId),
-      pickupDate: pickupInfo.pickupDate,
-      timeSlot: pickupInfo.timeSlot,
-      instructions: pickupInfo.instructions.trim(),
-    },
+    address: pickupInfo.address.trim(),
+    areaId: pickupInfo.areaId,
+    areaName: getAreaName(areas, pickupInfo.areaId),
+    pickupDate: pickupInfo.pickupDate,
+    timeSlot: pickupInfo.timeSlot,
+    instructions: pickupInfo.instructions.trim(),
   };
 }

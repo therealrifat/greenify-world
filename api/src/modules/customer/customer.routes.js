@@ -1,4 +1,6 @@
 import { Router } from "express";
+import customerController from "./customer.controller.js";
+
 
  export const custormerRouter = Router()
 
@@ -9,6 +11,4 @@ import { Router } from "express";
  })
 
 
- custormerRouter.post('/request-pickup', (req, res)=>{
-    
- })
+ custormerRouter.post('/request-pickup', customerController.addRequestPickup  )

@@ -48,7 +48,7 @@ const RequestPickUp = () => {
     setQuantities((current) => ({ ...current, [id]: value }));
   }
 
-  function handleSubmitRequest() {
+  async function handleSubmitRequest() {
     const payload = buildPickupRequestPayload(
       selectedCategories,
       quantities,
@@ -57,7 +57,18 @@ const RequestPickUp = () => {
       customerId,
     );
 
-    console.log("Pickup request payload:", payload);
+    // console.log("Pickup request payload:", payload);
+
+    const res = await fetch(
+      "http://localhost:5000/api/customer/request-pickup",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    );
+    const data = res.json()
+    console.log("afterload data:",data)
   }
 
   return (
