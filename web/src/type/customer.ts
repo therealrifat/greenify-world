@@ -30,6 +30,9 @@ export type PickupRequestPayload = {
   timeSlot: string;
   instructions: string;
 };
+export type MyPickupRequest = PickupRequestPayload & {
+  _id: string;
+};
 
 export type AssignedOperator = {
   operatorId: string;

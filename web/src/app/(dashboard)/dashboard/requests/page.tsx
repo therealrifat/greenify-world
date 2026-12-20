@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/table";
 import { DEMO_PICKUP_REQUESTS } from "@/lib/pickup-requests";
 import { formatCurrency } from "@/lib/request-pickup";
+import { getMyRequestPickup } from "@/lib/api/customer";
+import { MyPickupRequest } from "@/type/customer";
 
 const REQUEST_STATUS_OPTIONS = [
   { value: "all", label: "All statuses" },
@@ -46,8 +48,16 @@ function formatDate(value: string) {
     year: "numeric",
   });
 }
+const formatDates = (date: string) => {
+  return new Date(date).toISOString().split("T")[0];
+};
+const formatId = (id: string) => {
+  return id.slice(-5).toUpperCase();
+};
 
-const Requests = () => {
+const Requests = async() => {
+  const data = await getMyRequestPickup()
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -140,12 +150,12 @@ const Requests = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {DEMO_PICKUP_REQUESTS.map((request) => (
-                <TableRow key={request.id}>
+              {data.map((request:MyPickupRequest) => (
+                <TableRow key={request._id}>
                   <TableCell className="font-medium">
-                    {request.requestNumber}
+                    {formatId(request._id)}
                   </TableCell>
-                  <TableCell>{formatDate(request.requestDate)}</TableCell>
+                  <TableCell>{formatDates(request.createdAt)}</TableCell>
                   <TableCell>
                     <div className="space-y-0.5">
                       <p>{formatDate(request.pickupDate)}</p>
@@ -167,8 +177,8 @@ const Requests = () => {
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`View details for ${request.requestNumber}`}
-                      render={<Link href={`/dashboard/requests/${request.id}`} />}
+                      aria-label={`View details for ${request._id}`}
+                      render={<Link href={`/dashboard/requests/${request._id}`} />}
                     >
                       <ArrowRight />
                     </Button>

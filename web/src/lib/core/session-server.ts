@@ -1,5 +1,19 @@
 
 
+
+
+export const authFetch = async (api: string) => {
+  const token = "hello token";
+  const res = await fetch(api, {
+    headers: {
+      authorization: `Bearer ${token}`,
+    },
+  });
+  return res;
+};
+
+
+
 export const protectedMutation = async (
   api: string,
   method: string,
