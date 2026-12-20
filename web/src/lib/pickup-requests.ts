@@ -1,7 +1,4 @@
-import { PickupRequestRecord } from "@/type/customer";
-
-
-
+import type { PickupRequestRecord } from "@/type/customer";
 
 // Demo data for now; replace with DB-fetched pickup requests later.
 export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
@@ -35,6 +32,10 @@ export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
     pickupDate: "2026-12-22",
     timeSlot: "10:00 AM - 12:00 PM",
     instructions: "Call before arriving.",
+    actualCollectedWeightKg: null,
+    finalCollectionFee: null,
+    assignedOperator: null,
+    collectionNotes: "",
   },
   {
     id: "req-1002",
@@ -87,6 +88,13 @@ export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
     pickupDate: "2026-12-16",
     timeSlot: "02:00 PM - 04:00 PM",
     instructions: "",
+    actualCollectedWeightKg: 15.5,
+    finalCollectionFee: 98000,
+    assignedOperator: {
+      name: "Karim Ahmed",
+      phone: "+880 1712-345678",
+    },
+    collectionNotes: "Sorted and weighed at collection point. Some mixed metal was separated.",
   },
   {
     id: "req-1003",
@@ -111,6 +119,13 @@ export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
     pickupDate: "2026-12-21",
     timeSlot: "08:00 AM - 10:00 AM",
     instructions: "Reception will hand over the items.",
+    actualCollectedWeightKg: null,
+    finalCollectionFee: null,
+    assignedOperator: {
+      name: "Nadia Rahman",
+      phone: "+880 1811-223344",
+    },
+    collectionNotes: "",
   },
   {
     id: "req-1004",
@@ -135,5 +150,9 @@ export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
     pickupDate: "2026-12-12",
     timeSlot: "04:00 PM - 06:00 PM",
     instructions: "",
+    actualCollectedWeightKg: null,
+    finalCollectionFee: null,
+    assignedOperator: null,
+    collectionNotes: "Customer cancelled before pickup.",
   },
 ];

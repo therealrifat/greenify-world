@@ -28,6 +28,11 @@ export type PickupRequestPayload = {
   instructions: string;
 };
 
+export type AssignedOperator = {
+  name: string;
+  phone: string;
+};
+
 export type PickupRequestRecord = {
   id: string;
   requestNumber: string;
@@ -43,4 +48,8 @@ export type PickupRequestRecord = {
   pickupDate: string;
   timeSlot: string;
   instructions: string;
+  actualCollectedWeightKg: number | null;
+  finalCollectionFee: number | null;
+  assignedOperator: AssignedOperator | null;
+  collectionNotes: string;
 };

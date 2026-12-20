@@ -1,12 +1,281 @@
-import React from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
-const RequestDetails = async({ params }: { params: Promise<{ Id: string }> }) => {
-    const {Id} = await params
+import { StatusBadge } from "@/components/dashboard/request-status-badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { DEMO_PICKUP_REQUESTS } from "@/lib/pickup-requests";
+import { formatCurrency } from "@/lib/request-pickup";
+import type { PickupRequestRecord } from "@/type/customer";
+
+function formatDate(value: string) {
+  return new Date(`${value}T00:00:00`).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function formatWeight(value: number) {
+  return `${value.toLocaleString("en-US", { maximumFractionDigits: 2 })} kg`;
+}
+
+function getEstimatedWeightKg(items: PickupRequestRecord["items"]) {
+  return items.reduce((sum, item) => sum + item.quantityKg, 0);
+}
+
+function getWasteCategories(items: PickupRequestRecord["items"]) {
+  return Array.from(new Set(items.map((item) => item.name))).join(", ");
+}
+
+function DetailItem({
+  label,
+  value,
+}: {
+  label: string;
+  value: React.ReactNode;
+}) {
   return (
-    <div>
-        <p>request Page:{Id}</p>
+    <div className="space-y-1">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-medium">{value}</dd>
     </div>
-  )
+  );
+}
+
+function RequestNotFound() {
+  return (
+    <div className="space-y-6">
+      <Button
+        variant="ghost"
+        className="w-fit px-0"
+        render={<Link href="/dashboard/requests" />}
+      >
+        <ArrowLeft />
+        Back to requests
+      </Button>
+      <Card>
+        <CardContent className="py-10 text-center">
+          <p className="text-lg font-medium">Request not found</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The pickup request you are looking for does not exist in the demo
+            data.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function PickupDetailsCard({ request }: { request: PickupRequestRecord }) {
+  return (
+    <Card>
+      <CardHeader className="border-b">
+        <CardTitle>Pickup details</CardTitle>
+      </CardHeader>
+      <CardContent className="pt-6">
+        <dl className="grid gap-6 sm:grid-cols-2">
+          <DetailItem label="Request number" value={request.requestNumber} />
+          <DetailItem label="Requested on" value={formatDate(request.requestDate)} />
+          <DetailItem
+            label="Pickup address"
+            value={`${request.address}, ${request.areaName}`}
+          />
+          <DetailItem
+            label="Scheduled pickup date"
+            value={`${formatDate(request.pickupDate)} (${request.timeSlot})`}
+          />
+          <DetailItem
+            label="Assigned operator information"
+            value={
+              request.assignedOperator ? (
+                <div className="space-y-0.5">
+                  <p>{request.assignedOperator.name}</p>
+                  <p className="text-muted-foreground">
+                    {request.assignedOperator.phone}
+                  </p>
+                </div>
+              ) : (
+                "Not assigned"
+              )
+            }
+          />
+          <div className="sm:col-span-2">
+            <DetailItem
+              label="Pickup instructions"
+              value={request.instructions || "No pickup instructions"}
+            />
+          </div>
+        </dl>
+      </CardContent>
+    </Card>
+  );
+}
+
+function WasteBreakdownCard({ request }: { request: PickupRequestRecord }) {
+  const estimatedWeightKg = getEstimatedWeightKg(request.items);
+  const wasteCategories = getWasteCategories(request.items);
+
+  return (
+    <Card>
+      <CardHeader className="border-b">
+        <CardTitle>Waste details breakdown</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          Waste categories: {wasteCategories}
+        </p>
+      </CardHeader>
+      <CardContent className="p-0">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Material</TableHead>
+              <TableHead className="text-right">Estimated</TableHead>
+              <TableHead className="text-right">Actual</TableHead>
+              <TableHead className="text-right">Price / kg</TableHead>
+              <TableHead className="text-right">Subtotal</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {request.items.map((item, index) => (
+              <TableRow key={`${item.categoryId}-${index}`}>
+                <TableCell className="font-medium">{item.name}</TableCell>
+                <TableCell className="text-right">
+                  {formatWeight(item.quantityKg)}
+                </TableCell>
+                <TableCell className="text-right text-muted-foreground">
+                  —
+                </TableCell>
+                <TableCell className="text-right">
+                  {formatCurrency(item.unitPrice)}
+                </TableCell>
+                <TableCell className="text-right">
+                  {formatCurrency(item.estimatedFee)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+          <TableFooter>
+            <TableRow>
+              <TableCell>Total</TableCell>
+              <TableCell className="text-right">
+                {formatWeight(estimatedWeightKg)}
+              </TableCell>
+              <TableCell className="text-right">
+                {request.actualCollectedWeightKg === null
+                  ? "Not collected yet"
+                  : formatWeight(request.actualCollectedWeightKg)}
+              </TableCell>
+              <TableCell className="text-right text-muted-foreground">—</TableCell>
+              <TableCell className="text-right">
+                {formatCurrency(request.estimatedCollectionFee)}
+              </TableCell>
+            </TableRow>
+          </TableFooter>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ActionsCard({ request }: { request: PickupRequestRecord }) {
+  return (
+    <Card>
+      <CardHeader className="border-b">
+        <CardTitle>Actions</CardTitle>
+      </CardHeader>
+      <CardContent className="pt-6">
+        <dl className="grid gap-6 sm:grid-cols-2">
+          <DetailItem
+            label="Collection status"
+            value={<StatusBadge status={request.request} kind="request" />}
+          />
+          <DetailItem
+            label="Payment status"
+            value={<StatusBadge status={request.payment} kind="payment" />}
+          />
+          <DetailItem
+            label="Estimated collection fee"
+            value={formatCurrency(request.estimatedCollectionFee)}
+          />
+          <DetailItem
+            label="Final collection fee"
+            value={
+              request.finalCollectionFee === null
+                ? "Not finalized"
+                : formatCurrency(request.finalCollectionFee)
+            }
+          />
+          <DetailItem
+            label="Actual collected weight"
+            value={
+              request.actualCollectedWeightKg === null
+                ? "Not collected yet"
+                : formatWeight(request.actualCollectedWeightKg)
+            }
+          />
+          <div className="sm:col-span-2">
+            <DetailItem
+              label="Collection notes"
+              value={request.collectionNotes || "No collection notes"}
+            />
+          </div>
+        </dl>
+      </CardContent>
+    </Card>
+  );
+}
+
+const RequestDetails = async ({
+  params,
+}: {
+  params: Promise<{ Id: string }>;
+}) => {
+  const { Id } = await params;
+  const request = DEMO_PICKUP_REQUESTS.find((item) => item.id === Id);
+
+  if (!request) {
+    return <RequestNotFound />;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <Button
+          variant="ghost"
+          className="w-fit px-0"
+          render={<Link href="/dashboard/requests" />}
+        >
+          <ArrowLeft />
+          Back to requests
+        </Button>
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-muted-foreground">
+            {request.requestNumber}
+          </p>
+          <h1 className="text-2xl font-semibold">Request details</h1>
+          <p className="text-muted-foreground">
+            Review the pickup and collection information for this request.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <PickupDetailsCard request={request} />
+        <ActionsCard request={request} />
+      </div>
+
+      <WasteBreakdownCard request={request} />
+    </div>
+  );
 };
 
 export default RequestDetails;
