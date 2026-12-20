@@ -10,6 +10,7 @@ export type PickupItemPayload = {
   categoryId: string;
   name: string;
   quantityKg: number;
+  actualWeightKg: number | null;
   unitPrice: number;
   estimatedFee: number;
 };
@@ -20,6 +21,7 @@ export type PickupRequestPayload = {
   payment: string;
   customerId: string;
   request: string;
+  assignedOperator: AssignedOperator | null;
   address: string;
   areaId: string;
   areaName: string;
@@ -29,6 +31,7 @@ export type PickupRequestPayload = {
 };
 
 export type AssignedOperator = {
+  operatorId: string;
   name: string;
   phone: string;
 };

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 
 import { StatusBadge } from "@/components/dashboard/request-status-badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,18 @@ import { DEMO_PICKUP_REQUESTS } from "@/lib/pickup-requests";
 import { formatCurrency } from "@/lib/request-pickup";
 import type { PickupRequestRecord } from "@/type/customer";
 
+const REQUEST_STATUS_FLOW = [
+  "REQUESTED",
+  "APPROVED",
+  "SCHEDULED",
+  "COLLECTED",
+  "PAYMENT_DUE",
+  "PAID",
+  "COMPLETED",
+] as const;
+
+type RequestStatus = (typeof REQUEST_STATUS_FLOW)[number];
+
 function formatDate(value: string) {
   return new Date(`${value}T00:00:00`).toLocaleDateString("en-US", {
     month: "long",
@@ -27,6 +39,14 @@ function formatDate(value: string) {
 
 function formatWeight(value: number) {
   return `${value.toLocaleString("en-US", { maximumFractionDigits: 2 })} kg`;
+}
+
+function formatStatusLabel(value: string) {
+  return value
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }
 
 function getEstimatedWeightKg(items: PickupRequestRecord["items"]) {
@@ -48,6 +68,78 @@ function DetailItem({
     <div className="space-y-1">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="text-sm font-medium">{value}</dd>
+    </div>
+  );
+}
+
+function RequestTimeline({ currentStatus }: { currentStatus: string }) {
+  const currentIndex = REQUEST_STATUS_FLOW.indexOf(
+    currentStatus as RequestStatus,
+  );
+  const isKnownStatus = currentIndex >= 0;
+
+  if (!isKnownStatus) {
+    return (
+      <div className="space-y-2">
+        <p className="text-sm font-medium">Request timeline</p>
+        <div className="flex items-center gap-2">
+          <span className="size-2.5 rounded-full bg-rose-500" />
+          <span className="text-sm text-muted-foreground">
+            Current status: {formatStatusLabel(currentStatus)}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm font-medium">Request timeline</p>
+      <ol className="grid gap-3 sm:grid-cols-4 xl:grid-cols-7">
+        {REQUEST_STATUS_FLOW.map((status, index) => {
+          const isComplete = index < currentIndex;
+          const isCurrent = index === currentIndex;
+
+          return (
+            <li key={status} className="flex items-start gap-3 sm:block sm:space-y-2">
+              <div className="flex items-center sm:w-full">
+                <span
+                  className={[
+                    "flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-medium",
+                    isComplete || isCurrent
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground",
+                  ].join(" ")}
+                  aria-hidden="true"
+                >
+                  {index + 1}
+                </span>
+                {index < REQUEST_STATUS_FLOW.length - 1 ? (
+                  <span
+                    className={[
+                      "ml-3 hidden h-px flex-1 sm:block",
+                      isComplete ? "bg-primary" : "bg-border",
+                    ].join(" ")}
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </div>
+              <p
+                className={[
+                  "text-xs leading-5",
+                  isCurrent
+                    ? "font-medium text-foreground"
+                    : isComplete
+                      ? "text-foreground"
+                      : "text-muted-foreground",
+                ].join(" ")}
+              >
+                {formatStatusLabel(status)}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
@@ -151,8 +243,10 @@ function WasteBreakdownCard({ request }: { request: PickupRequestRecord }) {
                 <TableCell className="text-right">
                   {formatWeight(item.quantityKg)}
                 </TableCell>
-                <TableCell className="text-right text-muted-foreground">
-                  —
+                <TableCell className="text-right">
+                  {item.actualWeightKg === null
+                    ? "—"
+                    : formatWeight(item.actualWeightKg)}
                 </TableCell>
                 <TableCell className="text-right">
                   {formatCurrency(item.unitPrice)}
@@ -214,14 +308,6 @@ function ActionsCard({ request }: { request: PickupRequestRecord }) {
                 : formatCurrency(request.finalCollectionFee)
             }
           />
-          <DetailItem
-            label="Actual collected weight"
-            value={
-              request.actualCollectedWeightKg === null
-                ? "Not collected yet"
-                : formatWeight(request.actualCollectedWeightKg)
-            }
-          />
           <div className="sm:col-span-2">
             <DetailItem
               label="Collection notes"
@@ -248,7 +334,7 @@ const RequestDetails = async ({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
+      <div className="space-y-4">
         <Button
           variant="ghost"
           className="w-fit px-0"
@@ -257,23 +343,33 @@ const RequestDetails = async ({
           <ArrowLeft />
           Back to requests
         </Button>
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-muted-foreground">
-            {request.requestNumber}
-          </p>
-          <h1 className="text-2xl font-semibold">Request details</h1>
-          <p className="text-muted-foreground">
-            Review the pickup and collection information for this request.
-          </p>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-muted-foreground">
+              {request.requestNumber}
+            </p>
+            <h1 className="text-2xl font-semibold">Request details</h1>
+            <p className="text-muted-foreground">
+              Review the pickup and collection information for this request.
+            </p>
+          </div>
+          <Button render={<Link href="/dashboard/request-pickup" />}>
+            <Plus />
+            Request pickup
+          </Button>
+        </div>
+
+        <RequestTimeline currentStatus={request.request} />
+      </div>
+
+      <PickupDetailsCard request={request} />
+      <WasteBreakdownCard request={request} />
+      <div className="flex justify-end">
+        <div className="w-full lg:max-w-xl">
+          <ActionsCard request={request} />
         </div>
       </div>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        <PickupDetailsCard request={request} />
-        <ActionsCard request={request} />
-      </div>
-
-      <WasteBreakdownCard request={request} />
     </div>
   );
 };
