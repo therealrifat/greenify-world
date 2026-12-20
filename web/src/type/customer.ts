@@ -17,11 +17,12 @@ export type PickupItemPayload = {
 
 export type PickupRequestPayload = {
   items: PickupItemPayload[];
+  createdAt: string;
+  assignedOperator: AssignedOperator | null;
   estimatedCollectionFee: number;
   payment: string;
   customerId: string;
   request: string;
-  assignedOperator: AssignedOperator | null;
   address: string;
   areaId: string;
   areaName: string;

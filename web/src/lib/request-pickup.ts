@@ -50,6 +50,7 @@ export function buildPickupRequestPayload(
       unitPrice: category.pricePerKg,
       estimatedFee: getCategoryEstimate(category, quantities),
     })),
+    createdAt: new Date().toISOString(),
     estimatedCollectionFee: getEstimatedCollectionFee(categories, quantities),
     payment: "UNPAID",
     request: "REQUESTED",
