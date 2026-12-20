@@ -11,10 +11,8 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { DEMO_ACTIVE_AREAS } from "@/lib/areas";
 import { DEMO_CATEGORIES } from "@/lib/categories";
-import {
-  buildPickupRequestPayload,
-  type PickupInformation,
-} from "@/lib/request-pickup";
+import { buildPickupRequestPayload } from "@/lib/request-pickup";
+import type { PickupInformation } from "@/type/customer";
 import { PICKUP_STEPS } from "@/lib/request-pickup-steps";
 import { getUserId } from "@/lib/user";
 

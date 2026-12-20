@@ -1,37 +1,8 @@
 import type { ServiceArea } from "@/lib/areas";
 import type { Category } from "@/lib/categories";
+import type { PickupInformation, PickupRequestPayload } from "@/type/customer";
 
 type Quantities = Record<string, string>;
-
-export type PickupInformation = {
-  address: string;
-  areaId: string;
-  pickupDate: string;
-  timeSlot: string;
-  instructions: string;
-};
-
-export type PickupItemPayload = {
-  categoryId: string;
-  name: string;
-  quantityKg: number;
-  unitPrice: number;
-  estimatedFee: number;
-};
-
-export type PickupRequestPayload = {
-  items: PickupItemPayload[];
-  estimatedCollectionFee: number;
-  payment: string;
-  customerId: string;
-  request: string;
-  address: string;
-  areaId: string;
-  areaName: string;
-  pickupDate: string;
-  timeSlot: string;
-  instructions: string;
-};
 
 export function getQuantity(quantities: Quantities, id: string) {
   const amount = Number(quantities[id] ?? "");

@@ -1,4 +1,32 @@
-import { PickupItemPayload } from "@/lib/request-pickup";
+export type PickupInformation = {
+  address: string;
+  areaId: string;
+  pickupDate: string;
+  timeSlot: string;
+  instructions: string;
+};
+
+export type PickupItemPayload = {
+  categoryId: string;
+  name: string;
+  quantityKg: number;
+  unitPrice: number;
+  estimatedFee: number;
+};
+
+export type PickupRequestPayload = {
+  items: PickupItemPayload[];
+  estimatedCollectionFee: number;
+  payment: string;
+  customerId: string;
+  request: string;
+  address: string;
+  areaId: string;
+  areaName: string;
+  pickupDate: string;
+  timeSlot: string;
+  instructions: string;
+};
 
 export type PickupRequestRecord = {
   id: string;
@@ -16,4 +44,3 @@ export type PickupRequestRecord = {
   timeSlot: string;
   instructions: string;
 };
-

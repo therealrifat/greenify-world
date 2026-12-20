@@ -16,8 +16,8 @@ import {
   getCategoryEstimate,
   getEstimatedCollectionFee,
   getQuantity,
-  type PickupInformation,
 } from "@/lib/request-pickup";
+import type { PickupInformation } from "@/type/customer";
 
 type ReviewRequestProps = {
   categories: Category[];

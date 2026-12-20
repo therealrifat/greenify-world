@@ -1,5 +1,5 @@
 import { protectedMutation } from "../core/session-server"
-import { PickupRequestPayload } from "../request-pickup"
+import type { PickupRequestPayload } from "@/type/customer"
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL
 

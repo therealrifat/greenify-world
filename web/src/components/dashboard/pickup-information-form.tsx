@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { ServiceArea } from "@/lib/areas";
-import type { PickupInformation } from "@/lib/request-pickup";
+import type { PickupInformation } from "@/type/customer";
 
 const TIME_SLOTS = [
   "08:00 AM - 10:00 AM",
