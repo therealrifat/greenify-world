@@ -6,9 +6,7 @@ import customerController from "./customer.controller.js";
 
 
 
- custormerRouter.get('/request-pickup', (req, res)=>{
-    res.send({mess: "data load"})
- })
+ custormerRouter.get('/request-pickup/:id', customerController.getRequestPickup)
 
 
  custormerRouter.post('/request-pickup', customerController.addRequestPickup  )
