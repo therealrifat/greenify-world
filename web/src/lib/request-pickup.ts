@@ -25,7 +25,6 @@ export type PickupRequestPayload = {
   payment: string;
   customerId: string;
   request: string;
-
   address: string;
   areaId: string;
   areaName: string;

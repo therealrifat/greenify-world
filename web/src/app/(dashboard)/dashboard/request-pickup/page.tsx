@@ -18,6 +18,8 @@ import {
 import { PICKUP_STEPS } from "@/lib/request-pickup-steps";
 import { getUserId } from "@/lib/user";
 
+import { addRequestPickup } from "@/lib/actions/customer";
+
 const CATEGORY_STEP = 0;
 const QUANTITY_STEP = 1;
 const PICKUP_INFO_STEP = 2;
@@ -59,16 +61,18 @@ const RequestPickUp = () => {
 
     // console.log("Pickup request payload:", payload);
 
-    const res = await fetch(
-      "http://localhost:5000/api/customer/request-pickup",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      },
-    );
-    const data = res.json()
-    console.log("afterload data:",data)
+    const res = await addRequestPickup(payload)
+
+    // const res = await fetch(
+    //   "http://localhost:5000/api/customer/request-pickup",
+    //   {
+    //     method: "POST",
+    //     headers: { "Content-Type": "application/json" },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+    // const data = res.json()
+    console.log("afterload data:",res)
   }
 
   return (
