@@ -9,3 +9,10 @@ export const getCategories =async ()=>{
     const res = await authFetch(api)
     return res.json()
 }
+
+
+export const getSingleCategory = async(categoryId: string)=>{
+    const api = `${BASE_URL}/api/admin/category/${categoryId}`
+    const res = await authFetch(api)
+    return res.json()
+}
