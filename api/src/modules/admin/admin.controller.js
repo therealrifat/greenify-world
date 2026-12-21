@@ -2,6 +2,8 @@ import { db } from "../../config/db.js"
 import { adminService } from "./admin.service.js"
 
 const dbCatagory = db.collection("categories")
+
+
 const getUsersList = async (req, res)=>{
     const users = await adminService.getUsers()
     console.log(users)
@@ -16,4 +18,10 @@ const addCategories = async (req, res)=>{
 }
 
 
-export default {getUsersList, addCategories}
+const getCategories = async (req, res)=>{
+    const result = await dbCatagory.find().toArray()
+    res.send(result)
+}
+
+
+export default {getUsersList, addCategories,getCategories}

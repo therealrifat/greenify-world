@@ -1,7 +1,7 @@
 export type CategoryStatus = "active" | "inactive";
 
 export type Category = {
-  id: string;
+  _id: string;
   name: string;
   description: string;
   pricePerKg: number;

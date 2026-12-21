@@ -59,9 +59,9 @@ export function CategoriesTable({ categories }: CategoriesTableProps) {
       </TableHeader>
       <TableBody>
         {categories.map((category) => (
-          <TableRow key={category.id}>
+          <TableRow key={category._id}>
             <TableCell className="font-mono text-xs text-muted-foreground">
-              {category.id}
+              {category._id}
             </TableCell>
             <TableCell>
               <Image
