@@ -46,10 +46,21 @@ const categoryUpdate = async (req, res) => {
 
   res.send(result)
 }
+
+
+const categoryDelete = async (req, res)=>{
+    const { id } = req.params
+
+    const result = await dbCatagory.deleteOne({ _id: new ObjectId(id) })
+    res.send(result)
+}
+
+
 export default {
   getUsersList,
   addCategories,
   getCategories,
   getSingleCategory,
-  categoryUpdate
+  categoryUpdate,
+  categoryDelete
 };
