@@ -51,7 +51,7 @@ export const DASHBOARD_NAV: Record<AppRole, DashboardNavSection> = {
       { title: "Overview", href: ROLE_DASHBOARD_PATHS.admin, icon: LayoutDashboard },
       { title: "Categories", href: "/admin/dashboard/categories", icon: ShieldCheck },
       { title: "Manage Request", href: "/admin/dashboard/request", icon: Truck },
-      { title: "Areas", href: "/admin/dashboard/categories", icon: LocationEdit },
+      { title: "Areas", href: "/admin/dashboard/areas", icon: LocationEdit },
       { title: "Operators", href: "/admin/dashboard/operators", icon: Users },
     ],
   },
