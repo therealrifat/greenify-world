@@ -1,3 +1,7 @@
+import { headers } from "next/headers";
+import { auth } from "./auth";
+
+
 export type SessionUserLike = {
   id?: string | null;
   name?: string | null;
@@ -5,9 +9,12 @@ export type SessionUserLike = {
   role?: string | null;
 };
 
-export type SessionLike = {
-  user?: SessionUserLike | null;
-} | null | undefined;
+export type SessionLike =
+  | {
+      user?: SessionUserLike | null;
+    }
+  | null
+  | undefined;
 
 export type UserInfo = {
   id: string;
@@ -34,3 +41,11 @@ export function getUserId(session: SessionLike) {
 export function getUserRole(session: SessionLike) {
   return getUserInfo(session).role;
 }
+
+export async function getLoggedInUserId() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  return getUserId(session);
+}
+

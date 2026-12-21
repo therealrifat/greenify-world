@@ -20,10 +20,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { DEMO_PICKUP_REQUESTS } from "@/lib/pickup-requests";
+
 import { formatCurrency } from "@/lib/request-pickup";
 import { getMyRequestPickup } from "@/lib/api/customer";
 import { MyPickupRequest } from "@/type/customer";
+import { getLoggedInUserId } from "@/lib/user";
+
 
 const REQUEST_STATUS_OPTIONS = [
   { value: "all", label: "All statuses" },
@@ -48,15 +50,20 @@ function formatDate(value: string) {
     year: "numeric",
   });
 }
-const formatDates = (date: string) => {
+ export const formatDates = (date: string) => {
   return new Date(date).toISOString().split("T")[0];
 };
-const formatId = (id: string) => {
-  return id.slice(-5).toUpperCase();
+ export const formatId = (id: string) => {
+  return id.slice(-6).toUpperCase();
 };
 
 const Requests = async() => {
-  const data = await getMyRequestPickup()
+
+const userId = await getLoggedInUserId()
+
+
+
+  const myRequestPickup = await getMyRequestPickup(userId)
 
   return (
     <div className="space-y-6">
@@ -79,7 +86,7 @@ const Requests = async() => {
             <div className="space-y-1">
               <CardTitle>All collections</CardTitle>
               <p className="text-sm text-muted-foreground">
-                {DEMO_PICKUP_REQUESTS.length} requests
+                {myRequestPickup.length} requests
               </p>
             </div>
 
@@ -150,7 +157,7 @@ const Requests = async() => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.map((request:MyPickupRequest) => (
+              {myRequestPickup.map((request:MyPickupRequest) => (
                 <TableRow key={request._id}>
                   <TableCell className="font-medium">
                     {formatId(request._id)}

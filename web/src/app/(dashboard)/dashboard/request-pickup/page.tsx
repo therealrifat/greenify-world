@@ -8,15 +8,16 @@ import { PickupInformationForm } from "@/components/dashboard/pickup-information
 import { PickupStepper } from "@/components/dashboard/pickup-stepper";
 import { ReviewRequest } from "@/components/dashboard/review-request";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
 import { DEMO_ACTIVE_AREAS } from "@/lib/areas";
 import { DEMO_CATEGORIES } from "@/lib/categories";
 import { buildPickupRequestPayload } from "@/lib/request-pickup";
 import type { PickupInformation } from "@/type/customer";
 import { PICKUP_STEPS } from "@/lib/request-pickup-steps";
-import { getUserId } from "@/lib/user";
+
 
 import { addRequestPickup } from "@/lib/actions/customer";
+import { authClient } from "@/lib/auth-client";
+
 
 const CATEGORY_STEP = 0;
 const QUANTITY_STEP = 1;
@@ -32,7 +33,6 @@ const INITIAL_PICKUP_INFO: PickupInformation = {
 };
 
 const RequestPickUp = () => {
-  const { data: session } = authClient.useSession();
   const [step, setStep] = useState(CATEGORY_STEP);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, string>>({});
@@ -42,34 +42,34 @@ const RequestPickUp = () => {
   const selectedCategories = DEMO_CATEGORIES.filter((category) =>
     selectedIds.includes(category.id),
   );
-  const customerId = getUserId(session);
 
   function handleQuantityChange(id: string, value: string) {
     setQuantities((current) => ({ ...current, [id]: value }));
   }
 
+ const { data: session } = authClient.useSession();
+  const userId = session?.user.id;
+  
   async function handleSubmitRequest() {
+
+    if (!userId) {
+      console.error("Unable to submit request: user is not authenticated.");
+      return;
+    }
+
+    console.log(userId);
     const payload = buildPickupRequestPayload(
       selectedCategories,
       quantities,
       pickupInfo,
       DEMO_ACTIVE_AREAS,
-      customerId,
+      userId
     );
 
-    // console.log("Pickup request payload:", payload);
+  
 
     const res = await addRequestPickup(payload)
 
-    // const res = await fetch(
-    //   "http://localhost:5000/api/customer/request-pickup",
-    //   {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify(payload),
-    //   },
-    // );
-    // const data = res.json()
     console.log("afterload data:",res)
   }
 

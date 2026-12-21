@@ -2,6 +2,8 @@ import type { ServiceArea } from "@/lib/areas";
 import type { Category } from "@/lib/categories";
 import type { PickupInformation, PickupRequestPayload } from "@/type/customer";
 
+
+
 type Quantities = Record<string, string>;
 
 export function getQuantity(quantities: Quantities, id: string) {
@@ -34,13 +36,16 @@ export function getAreaName(areas: ServiceArea[], areaId: string) {
   return areas.find((area) => area.id === areaId)?.name ?? "—";
 }
 
+
+
 export function buildPickupRequestPayload(
   categories: Category[],
   quantities: Quantities,
   pickupInfo: PickupInformation,
   areas: ServiceArea[],
-  customerId: string,
+  customerId:string
 ): PickupRequestPayload {
+
   return {
     items: categories.map((category) => ({
       categoryId: category.id,
