@@ -27,7 +27,7 @@ export function CategoryQuantityForm({
   onNext,
 }: CategoryQuantityFormProps) {
   const rows = categories.map((category) => {
-    const amount = getQuantity(quantities, category.id);
+    const amount = getQuantity(quantities, category._id);
     return {
       category,
       amount,
@@ -51,7 +51,7 @@ export function CategoryQuantityForm({
         <CardContent className="space-y-3">
           {rows.map(({ category, estimate }) => (
             <div
-              key={category.id}
+              key={category._id}
               className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[1fr_9rem_7rem] sm:items-center"
             >
               <div className="space-y-0.5">
@@ -62,17 +62,17 @@ export function CategoryQuantityForm({
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor={`quantity-${category.id}`}>Quantity (kg)</Label>
+                <Label htmlFor={`quantity-${category._id}`}>Quantity (kg)</Label>
                 <Input
-                  id={`quantity-${category.id}`}
+                  id={`quantity-${category._id}`}
                   type="number"
                   min="0"
                   step="any"
                   inputMode="decimal"
                   placeholder="0"
-                  value={quantities[category.id] ?? ""}
+                  value={quantities[category._id] ?? ""}
                   onChange={(event) =>
-                    onQuantityChange(category.id, event.target.value)
+                    onQuantityChange(category._id, event.target.value)
                   }
                 />
               </div>

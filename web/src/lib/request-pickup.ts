@@ -15,7 +15,7 @@ export function getCategoryEstimate(
   category: Category,
   quantities: Quantities,
 ) {
-  return getQuantity(quantities, category.id) * category.pricePerKg;
+  return getQuantity(quantities, category._id) * category.pricePerKg;
 }
 
 export function getEstimatedCollectionFee(
@@ -49,9 +49,9 @@ export function buildPickupRequestPayload(
 
   return {
     items: categories.map((category) => ({
-      categoryId: category.id,
+      categoryId: category._id,
       name: category.name,
-      quantityKg: getQuantity(quantities, category.id),
+      quantityKg: getQuantity(quantities, category._id),
       actualWeightKg: null,
       unitPrice: category.pricePerKg,
       estimatedFee: getCategoryEstimate(category, quantities),

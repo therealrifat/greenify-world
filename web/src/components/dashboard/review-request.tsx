@@ -73,12 +73,12 @@ export function ReviewRequest({
 
             {categories.map((category) => (
               <div
-                key={category.id}
+                key={category._id}
                 className="grid grid-cols-[1.6fr_1fr_1fr_1fr] gap-3 border-b py-2.5 text-sm last:border-b-0"
               >
                 <span className="font-medium">{category.name}</span>
                 <span className="text-right">
-                  {getQuantity(quantities, category.id)} kg
+                  {getQuantity(quantities, category._id)} kg
                 </span>
                 <span className="text-right">
                   {formatCurrency(category.pricePerKg)}/kg

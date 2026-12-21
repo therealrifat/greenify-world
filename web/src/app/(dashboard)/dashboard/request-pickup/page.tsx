@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { CategoryPicker } from "@/components/dashboard/category-picker";
 import { CategoryQuantityForm } from "@/components/dashboard/category-quantity-form";
@@ -8,16 +8,14 @@ import { PickupInformationForm } from "@/components/dashboard/pickup-information
 import { PickupStepper } from "@/components/dashboard/pickup-stepper";
 import { ReviewRequest } from "@/components/dashboard/review-request";
 import { Button } from "@/components/ui/button";
+import { activeCategory } from "@/lib/api/customer";
+import { addRequestPickup } from "@/lib/actions/customer";
 import { DEMO_ACTIVE_AREAS } from "@/lib/areas";
-import { DEMO_CATEGORIES } from "@/lib/categories";
+import { authClient } from "@/lib/auth-client";
+import type { Category } from "@/lib/categories";
+import { PICKUP_STEPS } from "@/lib/request-pickup-steps";
 import { buildPickupRequestPayload } from "@/lib/request-pickup";
 import type { PickupInformation } from "@/type/customer";
-import { PICKUP_STEPS } from "@/lib/request-pickup-steps";
-
-
-import { addRequestPickup } from "@/lib/actions/customer";
-import { authClient } from "@/lib/auth-client";
-
 
 const CATEGORY_STEP = 0;
 const QUANTITY_STEP = 1;
@@ -33,44 +31,49 @@ const INITIAL_PICKUP_INFO: PickupInformation = {
 };
 
 const RequestPickUp = () => {
+  const [categories, setCategories] = useState<Category[]>([]);
   const [step, setStep] = useState(CATEGORY_STEP);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [pickupInfo, setPickupInfo] =
     useState<PickupInformation>(INITIAL_PICKUP_INFO);
 
-  const selectedCategories = DEMO_CATEGORIES.filter((category) =>
-    selectedIds.includes(category.id),
+  const { data: session } = authClient.useSession();
+  const userId = session?.user.id;
+
+  useEffect(() => {
+    async function fetchCategory() {
+      const result = await activeCategory();
+      setCategories(result);
+    }
+
+    fetchCategory();
+  }, []);
+
+  const selectedCategories = categories.filter((category) =>
+    selectedIds.includes(category._id),
   );
 
   function handleQuantityChange(id: string, value: string) {
     setQuantities((current) => ({ ...current, [id]: value }));
   }
 
- const { data: session } = authClient.useSession();
-  const userId = session?.user.id;
-  
   async function handleSubmitRequest() {
-
     if (!userId) {
       console.error("Unable to submit request: user is not authenticated.");
       return;
     }
 
-    console.log(userId);
     const payload = buildPickupRequestPayload(
       selectedCategories,
       quantities,
       pickupInfo,
       DEMO_ACTIVE_AREAS,
-      userId
+      userId,
     );
 
-  
-
-    const res = await addRequestPickup(payload)
-
-    console.log("afterload data:",res)
+    const res = await addRequestPickup(payload);
+    console.log("afterload data:", res);
   }
 
   return (
@@ -89,7 +92,7 @@ const RequestPickUp = () => {
       {step === CATEGORY_STEP && (
         <div className="space-y-4">
           <CategoryPicker
-            categories={DEMO_CATEGORIES}
+            categories={categories}
             selectedIds={selectedIds}
             onSelectionChange={setSelectedIds}
           />

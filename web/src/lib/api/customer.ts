@@ -1,4 +1,5 @@
 "use server"
+import type { Category } from "@/lib/categories";
 import { authFetch } from "../core/session-server";
 
 
@@ -21,7 +22,7 @@ export const requestPickupDetails = async (reqId: string)=>{
 }
 
 
-export const activeCategory = async ()=>{
+export const activeCategory = async (): Promise<Category[]> =>{
   const api = `${BASE_URL}/api/customer/active-categories`
   const res = await authFetch(api)
   return res.json()

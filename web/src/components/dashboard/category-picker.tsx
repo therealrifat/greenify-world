@@ -42,17 +42,17 @@ export function CategoryPicker({
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {categories.map((category) => {
-          const isSelected = selectedIds.includes(category.id);
+          const isSelected = selectedIds.includes(category._id);
 
           return (
             <Label
-              key={category.id}
+              key={category._id}
               className="h-full cursor-pointer items-start gap-3"
             >
               <Checkbox
                 checked={isSelected}
                 onCheckedChange={(checked) =>
-                  toggleCategory(category.id, checked)
+                  toggleCategory(category._id, checked)
                 }
                 aria-label={`Select ${category.name}`}
                 className="mt-1"
