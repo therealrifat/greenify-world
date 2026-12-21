@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { Pencil, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
 import { CategoryStatusBadge } from "@/components/dashboard/category-status-badge";
+import { EditCategoryDialog } from "@/components/dashboard/edit-category-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -18,23 +19,15 @@ type CategoriesTableProps = {
   categories: Category[];
 };
 
-function CategoryRowActions({ categoryName }: { categoryName: string }) {
+function CategoryRowActions({ category }: { category: Category }) {
   return (
     <div className="flex justify-end gap-1">
+      <EditCategoryDialog category={category} />
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={`Edit ${categoryName}`}
-        title="Edit"
-      >
-        <Pencil />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Delete ${categoryName}`}
+        aria-label={`Delete ${category.name}`}
         title="Delete"
       >
         <Trash2 />
@@ -82,7 +75,7 @@ export function CategoriesTable({ categories }: CategoriesTableProps) {
               <CategoryStatusBadge status={category.status} />
             </TableCell>
             <TableCell className="text-right">
-              <CategoryRowActions categoryName={category.name} />
+              <CategoryRowActions category={category} />
             </TableCell>
           </TableRow>
         ))}
