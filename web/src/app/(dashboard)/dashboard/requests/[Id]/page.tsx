@@ -17,7 +17,7 @@ import {
 import { formatCurrency } from "@/lib/request-pickup";
 import type { PickupRequestRecord } from "@/type/customer";
 import { requestPickupDetails } from "@/lib/api/customer";
-import { formatDates, formatId } from "../pagessss";
+import { formatDates, formatId } from "../page";
 
 const REQUEST_STATUS_FLOW = [
   "REQUESTED",
