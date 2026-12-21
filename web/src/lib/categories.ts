@@ -48,4 +48,16 @@ export const DEMO_CATEGORIES: Category[] = [
     description: "Cables, rifat,phones, small appliances",
     pricePerKg: 36,
   },
+  {
+    id: "test",
+    name: "sample",
+    description: "Cables, rifat,phones, small appliances",
+    pricePerKg: 36,
+  },
+  {
+    id: "testS",
+    name: "RAFASAN",
+    description: "Cables, rifat,phones, small appliances",
+    pricePerKg: 36,
+  },
 ];

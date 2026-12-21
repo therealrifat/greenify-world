@@ -40,7 +40,7 @@ export const DASHBOARD_NAV: Record<AppRole, DashboardNavSection> = {
     label: "Operator",
     items: [
       { title: "Overview", href: ROLE_DASHBOARD_PATHS.operator, icon: LayoutDashboard },
-      { title: "Assigned requests", href: "/operator/dashboard/assigned-requests", icon: ClipboardList },
+      { title: "Assigned requests", href: "/operator/dashboard/requests", icon: ClipboardList },
       { title: "Recycling", href: "/operator/dashboard/recycling", icon: Recycle },
     ],
   },
