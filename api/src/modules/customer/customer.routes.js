@@ -7,6 +7,7 @@ import customerController from "./customer.controller.js";
 
 
  custormerRouter.get('/request-pickup/:id', customerController.getRequestPickup)
+ custormerRouter.get('/request-pickup/details/:reqId', customerController.getRequestPickupDetails)
 
 
  custormerRouter.post('/request-pickup', customerController.addRequestPickup  )

@@ -14,6 +14,9 @@ export const getMyRequestPickup = async (userId: string) => {
 
 
 
-// export const requestPickupDetails = async ()=>{
-
-// }
+export const requestPickupDetails = async (reqId)=>{
+  const api = `${BASE_URL}/api/customer/request-pickup/details/${reqId}`;
+  // http://localhost:5000/api/customer/request-pickup/details/6b2800a3e38932ef5a8cfd27
+  const  res = await authFetch(api)
+  return res.json()
+}

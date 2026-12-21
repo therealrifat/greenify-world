@@ -13,9 +13,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { DEMO_PICKUP_REQUESTS } from "@/lib/pickup-requests";
+
 import { formatCurrency } from "@/lib/request-pickup";
 import type { PickupRequestRecord } from "@/type/customer";
+import { requestPickupDetails } from "@/lib/api/customer";
+import { formatDates, formatId } from "../page";
 
 const REQUEST_STATUS_FLOW = [
   "REQUESTED",
@@ -37,9 +39,9 @@ function formatDate(value: string) {
   });
 }
 
-function formatWeight(value: number) {
-  return `${value.toLocaleString("en-US", { maximumFractionDigits: 2 })} kg`;
-}
+// function formatWeight(value: number) {
+//   return `${value.toLocaleString("en-US", { maximumFractionDigits: 2 })} kg`;
+// }
 
 function formatStatusLabel(value: string) {
   return value
@@ -176,8 +178,8 @@ function PickupDetailsCard({ request }: { request: PickupRequestRecord }) {
       </CardHeader>
       <CardContent className="pt-6">
         <dl className="grid gap-6 sm:grid-cols-2">
-          <DetailItem label="Request number" value={request.requestNumber} />
-          <DetailItem label="Requested on" value={formatDate(request.requestDate)} />
+          <DetailItem label="Request number" value={formatId(request._id)} />
+          <DetailItem label="Requested on" value={formatDates(request.createdAt)} />
           <DetailItem
             label="Pickup address"
             value={`${request.address}, ${request.areaName}`}
@@ -241,12 +243,12 @@ function WasteBreakdownCard({ request }: { request: PickupRequestRecord }) {
               <TableRow key={`${item.categoryId}-${index}`}>
                 <TableCell className="font-medium">{item.name}</TableCell>
                 <TableCell className="text-right">
-                  {formatWeight(item.quantityKg)}
+                  {(item.quantityKg)}
                 </TableCell>
                 <TableCell className="text-right">
                   {item.actualWeightKg === null
                     ? "—"
-                    : formatWeight(item.actualWeightKg)}
+                    : (item.actualWeightKg)}
                 </TableCell>
                 <TableCell className="text-right">
                   {formatCurrency(item.unitPrice)}
@@ -261,12 +263,12 @@ function WasteBreakdownCard({ request }: { request: PickupRequestRecord }) {
             <TableRow>
               <TableCell>Total</TableCell>
               <TableCell className="text-right">
-                {formatWeight(estimatedWeightKg)}
+                {(estimatedWeightKg)}
               </TableCell>
               <TableCell className="text-right">
                 {request.actualCollectedWeightKg === null
                   ? "Not collected yet"
-                  : formatWeight(request.actualCollectedWeightKg)}
+                  : (request.actualCollectedWeightKg)}
               </TableCell>
               <TableCell className="text-right text-muted-foreground">—</TableCell>
               <TableCell className="text-right">
@@ -326,7 +328,10 @@ const RequestDetails = async ({
   params: Promise<{ Id: string }>;
 }) => {
   const { Id } = await params;
-  const request = DEMO_PICKUP_REQUESTS.find((item) => item.id === Id);
+  // const request = DEMO_PICKUP_REQUESTS.find((item) => item.id === Id);
+  const request = await requestPickupDetails(Id)
+  
+  console.log(request)
 
   if (!request) {
     return <RequestNotFound />;

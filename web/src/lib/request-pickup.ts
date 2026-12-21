@@ -29,7 +29,8 @@ export function getEstimatedCollectionFee(
 }
 
 export function formatCurrency(amount: number) {
-  return `$${amount.toFixed(2)}`;
+  // return `$${amount.toFixed(2)}`;
+  return amount
 }
 
 export function getAreaName(areas: ServiceArea[], areaId: string) {
