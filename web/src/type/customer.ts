@@ -41,7 +41,8 @@ export type AssignedOperator = {
 };
 
 export type PickupRequestRecord = {
-  id: string;
+
+  _id: string;
   requestNumber: string;
   requestDate: string;
   items: PickupItemPayload[];
@@ -52,6 +53,7 @@ export type PickupRequestRecord = {
   address: string;
   areaId: string;
   areaName: string;
+  createdAt: string
   pickupDate: string;
   timeSlot: string;
   instructions: string;
