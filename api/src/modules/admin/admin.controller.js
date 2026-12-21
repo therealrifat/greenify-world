@@ -29,9 +29,27 @@ const getSingleCategory = async (req, res) => {
   res.send(result);
 };
 
+
+const categoryUpdate = async (req, res) => {
+  const { id } = req.params
+  const { _id, ...update } = req.body
+
+  if (Object.keys(update).length === 0) {
+    return res.status(400).send({ message: "No fields to update" })
+  }
+
+  const result = await dbCatagory.findOneAndUpdate(
+    { _id: new ObjectId(id) },
+    { $set: update },
+    { returnDocument: "after" },
+  )
+
+  res.send(result)
+}
 export default {
   getUsersList,
   addCategories,
   getCategories,
   getSingleCategory,
+  categoryUpdate
 };
