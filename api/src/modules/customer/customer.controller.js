@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { db } from "./../../config/db.js";
 const requestPickup = db.collection("request-pickup")
+const dbCatagory = db.collection("categories")
 
 
 const addRequestPickup = async (req, res) => {
@@ -29,4 +30,11 @@ const getRequestPickupDetails = async (req, res) => {
   res.send(result)
 };
 
-export default { addRequestPickup, getRequestPickup,getRequestPickupDetails };
+
+const activeCategories = async (req, res)=>{
+  const query = {status: "active"}
+
+  const result = await dbCatagory.find(query).toArray()
+  res.send(result)
+}
+export default { addRequestPickup, getRequestPickup,getRequestPickupDetails, activeCategories };

@@ -19,3 +19,10 @@ export const requestPickupDetails = async (reqId: string)=>{
   const  res = await authFetch(api)
   return res.json()
 }
+
+
+export const activeCategory = async ()=>{
+  const api = `${BASE_URL}/api/customer/active-categories`
+  const res = await authFetch(api)
+  return res.json()
+}
