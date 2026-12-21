@@ -5,6 +5,10 @@ const getUsers = async()=>{
     return users
 }
 
+const addCategories = async()=>{
+   
+}
+
 export const adminService ={
-    getUsers
+    getUsers,addCategories
 }

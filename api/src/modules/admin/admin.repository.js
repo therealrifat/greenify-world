@@ -7,6 +7,10 @@ const findAll = async ()=>{
 }
 
 
+const addCategory = async ()=>{
+   
+}
+
 export const adminRepository ={
     findAll
 }

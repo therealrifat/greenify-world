@@ -5,4 +5,4 @@ export const adminRouter = Router()
 
 
 adminRouter.get('/users', adminController.getUsersList)
-
+adminRouter.post('/categories', adminController.addCategories)

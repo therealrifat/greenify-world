@@ -1,7 +1,9 @@
 "use client"
 
+import type { FormEvent } from "react"
 import { Plus } from "lucide-react"
 
+import type { CategoryStatus } from "@/lib/categories"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -23,8 +25,40 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { addCategories } from "@/lib/actions/admin"
+
+type CategoryFormPayload = {
+  name: string
+  description: string
+  pricePerKg: number
+  status: CategoryStatus
+  imageUrl: string
+}
+
+const DEMO_CATEGORY_IMAGE_URL = "/img/logo.png"
+
+function getCategoryFormPayload(form: HTMLFormElement): CategoryFormPayload {
+  const formData = new FormData(form)
+  const statusValue = String(formData.get("status") ?? "active")
+
+  return {
+    name: String(formData.get("name") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    pricePerKg: Number(formData.get("pricePerKg") ?? 0),
+    status: statusValue === "inactive" ? "inactive" : "active",
+    imageUrl: DEMO_CATEGORY_IMAGE_URL,
+  }
+}
 
 export function AddCategoryDialog() {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const payload = getCategoryFormPayload(event.currentTarget)
+    const res = await addCategories(payload)
+    console.log("Category payload:", payload, res)
+  }
+
   return (
     <Dialog>
       <DialogTrigger
@@ -39,11 +73,11 @@ export function AddCategoryDialog() {
         <DialogHeader>
           <DialogTitle>Add category</DialogTitle>
           <DialogDescription>
-            Enter category details. This form is for display only.
+            Enter category details. The payload will be logged to the console.
           </DialogDescription>
         </DialogHeader>
 
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-2">
             <Label htmlFor="category-name">Category</Label>
             <Input
@@ -105,7 +139,7 @@ export function AddCategoryDialog() {
             >
               Cancel
             </DialogClose>
-            <Button type="button">Create category</Button>
+            <Button type="submit">Create category</Button>
           </DialogFooter>
         </form>
       </DialogContent>
