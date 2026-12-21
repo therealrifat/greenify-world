@@ -1,9 +1,21 @@
+"use client";
+
 import Image from "next/image";
 import { Trash2 } from "lucide-react";
 
 import { CategoryStatusBadge } from "@/components/dashboard/category-status-badge";
 import { EditCategoryDialog } from "@/components/dashboard/edit-category-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -14,24 +26,58 @@ import {
 } from "@/components/ui/table";
 import type { Category } from "@/lib/categories";
 import { formatCurrency } from "@/lib/request-pickup";
+import { deleteCategory } from "@/lib/actions/admin";
 
 type CategoriesTableProps = {
   categories: Category[];
 };
 
+async function handleDeleteCategory(categoryId: string) {
+
+
+  const deleteResult = await deleteCategory(categoryId)
+  console.log("Delete category id:", deleteResult);
+}
+
 function CategoryRowActions({ category }: { category: Category }) {
   return (
     <div className="flex justify-end gap-1">
       <EditCategoryDialog category={category} />
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Delete ${category.name}`}
-        title="Delete"
-      >
-        <Trash2 />
-      </Button>
+      <Dialog>
+        <DialogTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Delete ${category.name}`}
+              title="Delete"
+            >
+              <Trash2 />
+            </Button>
+          }
+        />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete category</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete &quot;{category.name}&quot;? This
+              action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose render={<Button type="button" variant="outline" />}>
+              Cancel
+            </DialogClose>
+            <DialogClose
+              onClick={() => handleDeleteCategory(category._id)}
+              render={<Button type="button" variant="destructive" />}
+            >
+              Delete
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
