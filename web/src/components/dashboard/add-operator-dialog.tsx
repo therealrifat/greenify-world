@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import type { FormEvent } from "react"
-import { Plus } from "lucide-react"
+import type { FormEvent } from "react";
+import { Plus } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -13,34 +13,40 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import type { OperatorStatus } from "@/lib/operators"
+} from "@/components/ui/select";
+import type { OperatorStatus } from "@/lib/operators";
+import { createOperator } from "@/lib/actions/operator";
 
 export function AddOperatorDialog() {
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-    const formData = new FormData(event.currentTarget)
-    const statusValue = String(formData.get("status") ?? "active")
+    const formData = new FormData(event.currentTarget);
+    const statusValue = String(formData.get("status") ?? "active");
 
     const payload = {
       name: String(formData.get("name") ?? ""),
       email: String(formData.get("email") ?? ""),
       phone: String(formData.get("phone") ?? ""),
-      temporaryPassword: String(formData.get("temporaryPassword") ?? ""),
-      status: (statusValue === "deactive" ? "deactive" : "active") as OperatorStatus,
-    }
+      password: String(formData.get("temporaryPassword") ?? ""),
+      status: (statusValue === "deactive"
+        ? "deactive"
+        : "active") as OperatorStatus,
+    };
 
-    console.log("Operator payload:", payload)
+    console.log("Operator payload:", payload);
+    const result = await createOperator(payload);
+
+    console.log(result);
   }
 
   return (
@@ -116,9 +122,7 @@ export function AddOperatorDialog() {
           </div>
 
           <DialogFooter>
-            <DialogClose
-              render={<Button type="button" variant="outline" />}
-            >
+            <DialogClose render={<Button type="button" variant="outline" />}>
               Cancel
             </DialogClose>
             <Button type="submit">Create operator</Button>
@@ -126,5 +130,5 @@ export function AddOperatorDialog() {
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

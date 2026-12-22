@@ -27,10 +27,17 @@ export const deleteServiceArea = async (id: string) => {
   const res = await protectedMutation(api, "DELETE");
   return res.json();
 };
+
 export const addServiceArea = async (data:AreaFormValues) => {
   const api = `${BASE_URL}/api/admin/service-area/`;
   const res = await protectedMutation(api, "POST", data);
   return res.json();
 };
+export const updateServiceArea = async (id: string, updateData: AreaFormValues) => {
+  const api = `${BASE_URL}/api/admin/service-area/${id}`;
+  const res = await protectedMutation(api, "PATCH", updateData);
+  return res.json();
+};
+
 
 

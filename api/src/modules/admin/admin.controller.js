@@ -79,6 +79,23 @@ const addServiceArea = async (req, res)=>{
   console.log(result)
 }
 
+const updateSeviceArea = async (req, res) => {
+  const { id } = req.params;
+  const { _id, ...update } = req.body;
+
+  if (Object.keys(update).length === 0) {
+    return res.status(400).send({ message: "No fields to update" });
+  }
+
+  const result = await dbServiceAreas.findOneAndUpdate(
+    { _id: new ObjectId(id) },
+    { $set: update },
+    { returnDocument: "after" },
+  );
+
+  res.send(result);
+};
+
 export default {
   getUsersList,
   addCategories,
@@ -89,4 +106,5 @@ export default {
   getServicesArea,
   deleteServiceArea,
   addServiceArea,
+  updateSeviceArea
 };

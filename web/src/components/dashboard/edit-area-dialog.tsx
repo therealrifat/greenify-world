@@ -1,9 +1,14 @@
 "use client"
 
-import type { FormEvent } from "react"
+import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
 import { Pencil } from "lucide-react"
+import { toast } from "sonner"
 
-import { AreaFormFields } from "@/components/dashboard/area-form-fields"
+import {
+  AreaFormFields,
+  type AreaFormValues,
+} from "@/components/dashboard/area-form-fields"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -16,31 +21,42 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import type { ServiceArea } from "@/lib/areas"
+import { updateServiceArea } from "@/lib/actions/admin"
 
 type EditAreaDialogProps = {
   area: ServiceArea
 }
 
 export function EditAreaDialog({ area }: EditAreaDialogProps) {
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [open, setOpen] = useState(false)
+  const router = useRouter()
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
     const statusValue = String(formData.get("status") ?? area.status)
 
-    const payload: ServiceArea = {
-      _id: area._id,
+    const payload: AreaFormValues = {
       name: String(formData.get("name") ?? ""),
       cityOrDistrict: String(formData.get("cityOrDistrict") ?? ""),
       description: String(formData.get("description") ?? ""),
       status: statusValue === "inactive" ? "inactive" : "active",
     }
 
-    console.log("Updated area payload:", payload)
+    try {
+      await updateServiceArea(area._id, payload)
+      toast.success("Service area updated successfully")
+      setOpen(false)
+      router.refresh()
+    } catch (error) {
+      console.error("Failed to update service area:", error)
+      toast.error("Failed to update service area")
+    }
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button
