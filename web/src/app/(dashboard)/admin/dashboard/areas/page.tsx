@@ -1,3 +1,4 @@
+import { AddAreaDialog } from "@/components/dashboard/add-area-dialog";
 import { AreasTable } from "@/components/dashboard/areas-table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEMO_ACTIVE_AREAS } from "@/lib/areas";
@@ -7,11 +8,14 @@ export default function AreasPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">View all service areas</h1>
-        <p className="text-muted-foreground">
-          Review service areas, coverage locations, and status.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold">View all service areas</h1>
+          <p className="text-muted-foreground">
+            Review service areas, coverage locations, and status.
+          </p>
+        </div>
+        <AddAreaDialog />
       </div>
 
       <Card>
