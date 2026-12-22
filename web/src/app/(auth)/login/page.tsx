@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Leaf, LoaderCircle, Mail } from "lucide-react";
+import { toast } from "sonner";
 
 import { AuthTextField } from "@/components/auth/auth-text-field";
 import { BrandLogo } from "@/components/brand-logo";
@@ -30,6 +32,7 @@ const EMAIL_FIELD = {
 
 const LoginPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,7 +45,7 @@ const LoginPage = () => {
         password: formData.get("password"),
       };
 
-      const { data, error } = await authClient.signIn.email({
+      const { error } = await authClient.signIn.email({
         email: payload.email as string,
         password: payload.password as string,
         rememberMe: true,
@@ -50,10 +53,14 @@ const LoginPage = () => {
       });
 
       if (error) {
-        console.log(error);
-      } else {
-        console.log(data);
+        toast.error(error.message ?? "Invalid email or password");
+        return;
       }
+
+      toast.success("Signed in successfully");
+      router.push("/dashboard");
+    } catch {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

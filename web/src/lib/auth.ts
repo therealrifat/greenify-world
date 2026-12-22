@@ -12,11 +12,6 @@ export const auth = betterAuth({
   },
   user: {
     additionalFields: {
-      role: {
-        type: ["customer", "operator", "admin"] as const,
-        input: false,
-        defaultValue: "customer",
-      },
       phone: {
         type: "string",
         required: true,
@@ -28,12 +23,15 @@ export const auth = betterAuth({
         input: false,
       },
     },
-    
   },
-  
 
   database: mongodbAdapter(db, {
     client,
   }),
-  plugins:[admin()]
+  plugins: [
+    admin({
+      defaultRole: "customer",
+      adminRoles: ["admin"],
+    }),
+  ],
 });

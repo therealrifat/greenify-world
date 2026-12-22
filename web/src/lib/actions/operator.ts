@@ -22,9 +22,10 @@ export const createOperator = async (data: {
       name: data.name,
       email: data.email,
       password: data.password,
-      role: "operator",
-      phone: data.phone,
-      status: "active",
+      role: "operator" as "user",
+      data: {
+        phone: data.phone,
+      },
     },
     headers: await headers(),
   });

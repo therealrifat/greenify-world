@@ -1,7 +1,9 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,41 +18,37 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import type { OperatorStatus } from "@/lib/operators";
 import { createOperator } from "@/lib/actions/operator";
 
 export function AddOperatorDialog() {
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
-    const statusValue = String(formData.get("status") ?? "active");
 
     const payload = {
       name: String(formData.get("name") ?? ""),
       email: String(formData.get("email") ?? ""),
       phone: String(formData.get("phone") ?? ""),
       password: String(formData.get("temporaryPassword") ?? ""),
-      status: (statusValue === "deactive"
-        ? "deactive"
-        : "active") as OperatorStatus,
     };
 
-    console.log("Operator payload:", payload);
-    const result = await createOperator(payload);
-
-    console.log(result);
+    try {
+      await createOperator(payload);
+      toast.success("Operator created successfully");
+      setOpen(false);
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to create operator:", error);
+      toast.error("Failed to create operator");
+    }
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button type="button">
@@ -106,19 +104,6 @@ export function AddOperatorDialog() {
               placeholder="Enter temporary password"
               autoComplete="new-password"
             />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="operator-status">Status</Label>
-            <Select defaultValue="active" name="status">
-              <SelectTrigger id="operator-status" className="w-full">
-                <SelectValue placeholder="Select status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="deactive">Deactive</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
 
           <DialogFooter>

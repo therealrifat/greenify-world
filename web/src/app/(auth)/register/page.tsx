@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Leaf,
@@ -10,6 +11,7 @@ import {
   Phone,
   User,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { AuthTextField } from "@/components/auth/auth-text-field";
 import { BrandLogo } from "@/components/brand-logo";
@@ -25,7 +27,6 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
-import { redirect } from "next/navigation";
 
 const FORM_FIELDS = [
   {
@@ -56,6 +57,7 @@ const FORM_FIELDS = [
 
 const RegisterPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -70,22 +72,22 @@ const RegisterPage = () => {
         password: formData.get("password"),
       };
 
-      const { data, error } = await authClient.signUp.email({
+      const { error } = await authClient.signUp.email({
         email: payload.email as string,
         password: payload.password as string,
         name: payload.fullName as string,
         phone: payload.phoneNumber as string,
       });
 
-      if (!error) {
-        console.log(data);
-        redirect("/dashboard");
-      }
-      if(!data){
-        console.log(error)
+      if (error) {
+        toast.error(error.message ?? "Could not create account");
+        return;
       }
 
-      console.log("Register form data:", payload);
+      toast.success("Account created successfully");
+      router.push("/dashboard");
+    } catch {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
