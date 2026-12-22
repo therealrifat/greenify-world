@@ -81,7 +81,7 @@ export function PickupInformationForm({
               </SelectTrigger>
               <SelectContent>
                 {areas.map((area) => (
-                  <SelectItem key={area.id} value={area.id}>
+                  <SelectItem key={area._id} value={area._id}>
                     {area.name}
                   </SelectItem>
                 ))}

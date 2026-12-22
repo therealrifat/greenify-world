@@ -34,7 +34,7 @@ export function formatCurrency(amount: number) {
 }
 
 export function getAreaName(areas: ServiceArea[], areaId: string) {
-  return areas.find((area) => area.id === areaId)?.name ?? "—";
+  return areas.find((area) => area._id === areaId)?.name ?? "—";
 }
 
 
