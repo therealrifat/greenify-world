@@ -62,3 +62,7 @@ export type PickupRequestRecord = {
   assignedOperator: AssignedOperator | null;
   collectionNotes: string;
 };
+
+export type AdminPickupRequest = PickupRequestRecord & {
+  customerName: string;
+};

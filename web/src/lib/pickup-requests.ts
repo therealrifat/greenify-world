@@ -1,11 +1,12 @@
-import type { PickupRequestRecord } from "@/type/customer";
+import type { AdminPickupRequest } from "@/type/customer";
 
 // Demo data for now; replace with DB-fetched pickup requests later.
-export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
+export const DEMO_PICKUP_REQUESTS: AdminPickupRequest[] = [
   {
     _id: "req-1001",
     requestNumber: "GW-1001",
     requestDate: "2026-12-18",
+    customerName: "Ayesha Rahman",
     items: [
       {
         categoryId: "plastic",
@@ -44,6 +45,7 @@ export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
     _id: "req-1002",
     requestNumber: "GW-1002",
     requestDate: "2026-12-19",
+    customerName: "Tanvir Hasan",
     items: [
       {
         categoryId: "glass",
@@ -82,6 +84,7 @@ export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
     _id: "req-1003",
     requestNumber: "GW-1003",
     requestDate: "2026-12-20",
+    customerName: "Nusrat Jahan",
     items: [
       {
         categoryId: "electronics",
@@ -116,6 +119,7 @@ export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
     _id: "req-1004",
     requestNumber: "GW-1004",
     requestDate: "2026-12-16",
+    customerName: "Mahim Chowdhury",
     items: [
       {
         categoryId: "organic",
@@ -135,7 +139,7 @@ export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
       },
     ],
     estimatedCollectionFee: 132,
-    payment: "PAYMENT_DUE",
+    payment: "UNPAID",
     customerId: "demo-customer-4",
     request: "COLLECTED",
     address: "House 88, Sector 7",
@@ -158,6 +162,7 @@ export const DEMO_PICKUP_REQUESTS: PickupRequestRecord[] = [
     _id: "req-1005",
     requestNumber: "GW-1005",
     requestDate: "2026-12-10",
+    customerName: "Farzana Akter",
     items: [
       {
         categoryId: "paper-cardboard",

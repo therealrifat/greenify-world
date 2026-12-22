@@ -11,10 +11,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatCurrency } from "@/lib/request-pickup";
-import type { PickupRequestRecord } from "@/type/customer";
+import type { AdminPickupRequest } from "@/type/customer";
 
 type ManageRequestsTableProps = {
-  requests: PickupRequestRecord[];
+  requests: AdminPickupRequest[];
 };
 
 function formatDate(value: string) {
@@ -29,7 +29,7 @@ function formatDate(value: string) {
   });
 }
 
-function getWasteTypes(items: PickupRequestRecord["items"]) {
+function getWasteTypes(items: AdminPickupRequest["items"]) {
   return Array.from(new Set(items.map((item) => item.name))).join(", ");
 }
 
@@ -39,7 +39,7 @@ export function ManageRequestsTable({ requests }: ManageRequestsTableProps) {
       <TableHeader>
         <TableRow>
           <TableHead>Request</TableHead>
-          <TableHead>Requested on</TableHead>
+          <TableHead>Name</TableHead>
           <TableHead>Pickup</TableHead>
           <TableHead>Waste type</TableHead>
           <TableHead className="text-right">Amount</TableHead>
@@ -53,7 +53,7 @@ export function ManageRequestsTable({ requests }: ManageRequestsTableProps) {
             <TableCell className="font-medium">
               {request.requestNumber}
             </TableCell>
-            <TableCell>{formatDate(request.createdAt)}</TableCell>
+            <TableCell>{request.customerName}</TableCell>
             <TableCell>
               <div className="space-y-0.5">
                 <p>{formatDate(request.pickupDate)}</p>
