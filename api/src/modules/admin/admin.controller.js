@@ -3,6 +3,7 @@ import { db } from "../../config/db.js";
 import { adminService } from "./admin.service.js";
 
 const dbCatagory = db.collection("categories");
+const dbServiceAreas = db.collection("services-area");
 
 const getUsersList = async (req, res) => {
   const users = await adminService.getUsers();
@@ -63,6 +64,12 @@ const categoryDelete = async (req, res)=>{
 
 // }
 
+
+const getServicesArea = async(req, res)=>{
+  const result = await dbServiceAreas.find().toArray()
+  res.send(result)
+}
+
 export default {
   getUsersList,
   addCategories,
@@ -70,5 +77,6 @@ export default {
   getSingleCategory,
   categoryUpdate,
   categoryDelete,
+  getServicesArea
 
 };
