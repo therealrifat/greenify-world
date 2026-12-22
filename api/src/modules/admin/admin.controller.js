@@ -51,10 +51,17 @@ const categoryUpdate = async (req, res) => {
 const categoryDelete = async (req, res)=>{
     const { id } = req.params
 
-    const result = await dbCatagory.deleteOne({ _id: new ObjectId(id) })
+    const result = await dbCatagory.deleteOne({ _id: new ObjectId(id)})
     res.send(result)
 }
 
+
+// const categoryStatusUpdate = async (req, res)=>{
+//     const { id } = req.params
+//     const query = {_id: new ObjectId(id)}
+
+
+// }
 
 export default {
   getUsersList,
@@ -62,5 +69,6 @@ export default {
   getCategories,
   getSingleCategory,
   categoryUpdate,
-  categoryDelete
+  categoryDelete,
+
 };
