@@ -1,8 +1,8 @@
 import { ObjectId } from "mongodb";
 import { db } from "./../../config/db.js";
-const requestPickup = db.collection("request-pickup")
-const dbCatagory = db.collection("categories")
-
+const requestPickup = db.collection("request-pickup");
+const dbCatagory = db.collection("categories");
+const dbServiceAreas = db.collection("services-area");
 
 const addRequestPickup = async (req, res) => {
   const requestPickupInfo = req.body;
@@ -18,23 +18,34 @@ const getRequestPickup = async (req, res) => {
   const { id } = req.params;
   const body = { customerId: id };
   const result = await requestPickup.find(body).toArray();
-  res.send(result)
+  res.send(result);
 };
 const getRequestPickupDetails = async (req, res) => {
   const { reqId } = req.params;
-  
-   const query = {_id: new ObjectId(reqId)};
-   console.log(query)
 
-  const result = await requestPickup.findOne(query)
-  res.send(result)
+  const query = { _id: new ObjectId(reqId) };
+  console.log(query);
+
+  const result = await requestPickup.findOne(query);
+  res.send(result);
 };
 
+const activeCategories = async (req, res) => {
+  const query = { status: "active" };
 
-const activeCategories = async (req, res)=>{
-  const query = {status: "active"}
+  const result = await dbCatagory.find(query).toArray();
+  res.send(result);
+};
+const activeAreas = async (req, res) => {
+  const query = { status: "active" };
 
-  const result = await dbCatagory.find(query).toArray()
-  res.send(result)
-}
-export default { addRequestPickup, getRequestPickup,getRequestPickupDetails, activeCategories };
+  const result = await dbServiceAreas.find(query).toArray();
+  res.send(result);
+};
+export default {
+  addRequestPickup,
+  getRequestPickup,
+  getRequestPickupDetails,
+  activeCategories,
+  activeAreas,
+};

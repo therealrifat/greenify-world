@@ -27,3 +27,8 @@ export const activeCategory = async (): Promise<Category[]> =>{
   const res = await authFetch(api)
   return res.json()
 }
+export const activeAreas = async (): Promise<Category[]> =>{
+  const api = `${BASE_URL}/api/customer/active-areas`
+  const res = await authFetch(api)
+  return res.json()
+}
