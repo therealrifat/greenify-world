@@ -18,9 +18,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { addServiceArea } from "@/lib/actions/admin"
 
-export function AddAreaDialog() {
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+export  function AddAreaDialog() {
+ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
@@ -32,8 +33,8 @@ export function AddAreaDialog() {
       description: String(formData.get("description") ?? ""),
       status: statusValue === "inactive" ? "inactive" : "active",
     }
-
-    console.log("Area payload:", payload)
+    const res = await addServiceArea(payload)
+    console.log("Area payload:", payload, res)
   }
 
   return (

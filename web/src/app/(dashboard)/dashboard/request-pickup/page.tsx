@@ -8,9 +8,9 @@ import { PickupInformationForm } from "@/components/dashboard/pickup-information
 import { PickupStepper } from "@/components/dashboard/pickup-stepper";
 import { ReviewRequest } from "@/components/dashboard/review-request";
 import { Button } from "@/components/ui/button";
-import { activeCategory } from "@/lib/api/customer";
+import { activeAreas, activeCategory } from "@/lib/api/customer";
 import { addRequestPickup } from "@/lib/actions/customer";
-import { DEMO_ACTIVE_AREAS } from "@/lib/areas";
+import type { ServiceArea } from "@/lib/areas";
 import { authClient } from "@/lib/auth-client";
 import type { Category } from "@/lib/categories";
 import { PICKUP_STEPS } from "@/lib/request-pickup-steps";
@@ -32,6 +32,7 @@ const INITIAL_PICKUP_INFO: PickupInformation = {
 
 const RequestPickUp = () => {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [areas, setAreas] = useState<ServiceArea[]>([]);
   const [step, setStep] = useState(CATEGORY_STEP);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, string>>({});
@@ -42,12 +43,16 @@ const RequestPickUp = () => {
   const userId = session?.user.id;
 
   useEffect(() => {
-    async function fetchCategory() {
-      const result = await activeCategory();
-      setCategories(result);
+    async function fetchPickupOptions() {
+      const [categoryResult, areaResult] = await Promise.all([
+        activeCategory(),
+        activeAreas(),
+      ]);
+      setCategories(categoryResult);
+      setAreas(areaResult);
     }
 
-    fetchCategory();
+    fetchPickupOptions();
   }, []);
 
   const selectedCategories = categories.filter((category) =>
@@ -68,7 +73,7 @@ const RequestPickUp = () => {
       selectedCategories,
       quantities,
       pickupInfo,
-      DEMO_ACTIVE_AREAS,
+      areas,
       userId,
     );
 
@@ -120,7 +125,7 @@ const RequestPickUp = () => {
       {step === PICKUP_INFO_STEP && (
         <PickupInformationForm
           value={pickupInfo}
-          areas={DEMO_ACTIVE_AREAS}
+          areas={areas}
           onChange={setPickupInfo}
           onBack={() => setStep(QUANTITY_STEP)}
           onNext={() => setStep(REVIEW_STEP)}
@@ -132,7 +137,7 @@ const RequestPickUp = () => {
           categories={selectedCategories}
           quantities={quantities}
           pickupInfo={pickupInfo}
-          areas={DEMO_ACTIVE_AREAS}
+          areas={areas}
           onBack={() => setStep(PICKUP_INFO_STEP)}
           onSubmit={handleSubmitRequest}
         />

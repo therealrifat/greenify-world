@@ -1,4 +1,5 @@
 "use server"
+import type { ServiceArea } from "@/lib/areas";
 import type { Category } from "@/lib/categories";
 import { authFetch } from "../core/session-server";
 
@@ -27,7 +28,7 @@ export const activeCategory = async (): Promise<Category[]> =>{
   const res = await authFetch(api)
   return res.json()
 }
-export const activeAreas = async (): Promise<Category[]> =>{
+export const activeAreas = async (): Promise<ServiceArea[]> =>{
   const api = `${BASE_URL}/api/customer/active-areas`
   const res = await authFetch(api)
   return res.json()

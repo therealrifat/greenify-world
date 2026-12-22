@@ -1,3 +1,4 @@
+import { AreaFormValues } from "@/components/dashboard/area-form-fields";
 import { Category } from "../categories";
 import { protectedMutation } from "../core/session-server";
 
@@ -22,7 +23,13 @@ export const deleteCategory = async (id: string) => {
 };
 export const deleteServiceArea = async (id: string) => {
   const api = `${BASE_URL}/api/admin/service-area/${id}`;
-
   const res = await protectedMutation(api, "DELETE");
   return res.json();
 };
+export const addServiceArea = async (data:AreaFormValues) => {
+  const api = `${BASE_URL}/api/admin/service-area/`;
+  const res = await protectedMutation(api, "POST", data);
+  return res.json();
+};
+
+

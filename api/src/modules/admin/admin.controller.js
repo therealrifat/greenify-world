@@ -67,11 +67,17 @@ const getServicesArea = async (req, res) => {
 
 const deleteServiceArea = async (req, res) => {
   const { id } = req.params;
-const query = { _id: new ObjectId(id) }
-
-  const result = await dbServiceAreas.deleteOne(query)
+  const query = { _id: new ObjectId(id) };
+  const result = await dbServiceAreas.deleteOne(query);
   res.send(result);
 };
+
+const addServiceArea = async (req, res)=>{
+  const body = req.body
+  const result = await dbServiceAreas.insertOne(body);
+  res.send(result);
+  console.log(result)
+}
 
 export default {
   getUsersList,
@@ -82,4 +88,5 @@ export default {
   categoryDelete,
   getServicesArea,
   deleteServiceArea,
+  addServiceArea,
 };
