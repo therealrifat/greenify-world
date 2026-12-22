@@ -5,6 +5,7 @@
 export const authFetch = async (api: string) => {
   const token = "hello token";
   const res = await fetch(api, {
+    cache: "no-store",
     headers: {
       authorization: `Bearer ${token}`,
     },
