@@ -9,15 +9,20 @@ export const addCategories = async (category: unknown) => {
   return res.json();
 };
 
-export const updateCategory = async (id: string, updateData:Category) => {
+export const updateCategory = async (id: string, updateData: Category) => {
   const api = `${BASE_URL}/api/admin/category/${id}`;
   const res = await protectedMutation(api, "PATCH", updateData);
   return res.json();
 };
 
-
-export const deleteCategory = async (id: string)=>{
-  const api =`${BASE_URL}/api/admin/category/${id}`
- const res = await protectedMutation(api, "DELETE",);
+export const deleteCategory = async (id: string) => {
+  const api = `${BASE_URL}/api/admin/category/${id}`;
+  const res = await protectedMutation(api, "DELETE");
   return res.json();
-}
+};
+export const deleteServiceArea = async (id: string) => {
+  const api = `${BASE_URL}/api/admin/service-area/${id}`;
+
+  const res = await protectedMutation(api, "DELETE");
+  return res.json();
+};

@@ -14,13 +14,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import type { ServiceArea } from "@/lib/areas"
+import { deleteServiceArea } from "@/lib/actions/admin"
 
 type DeleteAreaDialogProps = {
   area: ServiceArea
 }
 
-function handleDeleteArea(areaId: string) {
-  console.log("Delete area id:", areaId)
+async function handleDeleteArea(areaId: string) {
+const res = await deleteServiceArea(areaId)
+
+  console.log("Delete area id:", areaId, res)
+
 }
 
 export function DeleteAreaDialog({ area }: DeleteAreaDialogProps) {

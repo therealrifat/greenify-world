@@ -30,45 +30,48 @@ const getSingleCategory = async (req, res) => {
   res.send(result);
 };
 
-
 const categoryUpdate = async (req, res) => {
-  const { id } = req.params
-  const { _id, ...update } = req.body
+  const { id } = req.params;
+  const { _id, ...update } = req.body;
 
   if (Object.keys(update).length === 0) {
-    return res.status(400).send({ message: "No fields to update" })
+    return res.status(400).send({ message: "No fields to update" });
   }
 
   const result = await dbCatagory.findOneAndUpdate(
     { _id: new ObjectId(id) },
     { $set: update },
     { returnDocument: "after" },
-  )
+  );
 
-  res.send(result)
-}
+  res.send(result);
+};
 
+const categoryDelete = async (req, res) => {
+  const { id } = req.params;
 
-const categoryDelete = async (req, res)=>{
-    const { id } = req.params
-
-    const result = await dbCatagory.deleteOne({ _id: new ObjectId(id)})
-    res.send(result)
-}
-
+  const result = await dbCatagory.deleteOne({ _id: new ObjectId(id) });
+  res.send(result);
+};
 
 // const categoryStatusUpdate = async (req, res)=>{
 //     const { id } = req.params
 //     const query = {_id: new ObjectId(id)}
 
-
 // }
 
+const getServicesArea = async (req, res) => {
+  const result = await dbServiceAreas.find().toArray();
+  res.send(result);
+};
 
-const getServicesArea = async(req, res)=>{
-  const result = await dbServiceAreas.find().toArray()
-  res.send(result)
-}
+const deleteServiceArea = async (req, res) => {
+  const { id } = req.params;
+const query = { _id: new ObjectId(id) }
+
+  const result = await dbServiceAreas.deleteOne(query)
+  res.send(result);
+};
 
 export default {
   getUsersList,
@@ -77,6 +80,6 @@ export default {
   getSingleCategory,
   categoryUpdate,
   categoryDelete,
-  getServicesArea
-
+  getServicesArea,
+  deleteServiceArea,
 };
