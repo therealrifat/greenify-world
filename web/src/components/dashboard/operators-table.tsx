@@ -1,5 +1,6 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
+import { EditOperatorDialog } from "@/components/dashboard/edit-operator-dialog";
 import { OperatorStatusBadge } from "@/components/dashboard/operator-status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,23 +17,15 @@ type OperatorsTableProps = {
   operators: Operator[];
 };
 
-function OperatorRowActions({ operatorName }: { operatorName: string }) {
+function OperatorRowActions({ operator }: { operator: Operator }) {
   return (
     <div className="flex justify-end gap-1">
+      <EditOperatorDialog operator={operator} />
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={`Edit ${operatorName}`}
-        title="Edit"
-      >
-        <Pencil />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Delete ${operatorName}`}
+        aria-label={`Delete ${operator.name}`}
         title="Delete"
       >
         <Trash2 />
@@ -71,7 +64,7 @@ export function OperatorsTable({ operators }: OperatorsTableProps) {
               <OperatorStatusBadge status={operator.status} />
             </TableCell>
             <TableCell className="text-right">
-              <OperatorRowActions operatorName={operator.name} />
+              <OperatorRowActions operator={operator} />
             </TableCell>
           </TableRow>
         ))}
