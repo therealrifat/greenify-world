@@ -1,7 +1,9 @@
 "use client"
 
-import type { FormEvent } from "react"
+import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
 import { Plus } from "lucide-react"
+import { toast } from "sonner"
 
 import { CategoryFormFields } from "@/components/dashboard/category-form-fields"
 import type { CategoryStatus } from "@/lib/categories"
@@ -42,16 +44,27 @@ function getCategoryFormPayload(form: HTMLFormElement): CategoryFormPayload {
 }
 
 export function AddCategoryDialog() {
+  const [open, setOpen] = useState(false)
+  const router = useRouter()
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const payload = getCategoryFormPayload(event.currentTarget)
-    const res = await addCategories(payload)
-    console.log("Category payload:", payload, res)
+
+    try {
+      await addCategories(payload)
+      toast.success("Category added successfully")
+      setOpen(false)
+      router.refresh()
+    } catch (error) {
+      console.error("Failed to add category:", error)
+      toast.error("Failed to add category")
+    }
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button type="button">
@@ -63,9 +76,7 @@ export function AddCategoryDialog() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add category</DialogTitle>
-          <DialogDescription>
-            Enter category details. The payload will be logged to the console.
-          </DialogDescription>
+          <DialogDescription>Enter category details.</DialogDescription>
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={handleSubmit}>

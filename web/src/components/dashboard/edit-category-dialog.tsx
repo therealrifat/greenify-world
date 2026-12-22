@@ -1,7 +1,9 @@
 "use client"
 
-import type { FormEvent } from "react"
+import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
 import { Pencil } from "lucide-react"
+import { toast } from "sonner"
 
 import { CategoryFormFields } from "@/components/dashboard/category-form-fields"
 import { Button } from "@/components/ui/button"
@@ -23,6 +25,9 @@ type EditCategoryDialogProps = {
 }
 
 export function EditCategoryDialog({ category }: EditCategoryDialogProps) {
+  const [open, setOpen] = useState(false)
+  const router = useRouter()
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -38,14 +43,19 @@ export function EditCategoryDialog({ category }: EditCategoryDialogProps) {
       imageUrl: category.imageUrl,
     }
 
-    console.log("Updated category payload:", payload)
-
-    const result = await updateCategory(category._id, payload)
-    console.log("result", result)
+    try {
+      await updateCategory(category._id, payload)
+      toast.success("Category updated successfully")
+      setOpen(false)
+      router.refresh()
+    } catch (error) {
+      console.error("Failed to update category:", error)
+      toast.error("Failed to update category")
+    }
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button
@@ -62,9 +72,7 @@ export function EditCategoryDialog({ category }: EditCategoryDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit category</DialogTitle>
-          <DialogDescription>
-            Update category details. The payload will be logged to the console.
-          </DialogDescription>
+          <DialogDescription>Update category details.</DialogDescription>
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={handleSubmit}>

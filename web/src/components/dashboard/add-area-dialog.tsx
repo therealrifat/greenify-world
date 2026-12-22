@@ -40,8 +40,7 @@ export function AddAreaDialog() {
     }
 
     try {
-      const res = await addServiceArea(payload)
-      console.log("Area payload:", payload, res)
+      await addServiceArea(payload)
       toast.success("Service area added successfully")
       setOpen(false)
       router.refresh()

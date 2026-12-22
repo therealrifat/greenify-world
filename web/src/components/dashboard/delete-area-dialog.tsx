@@ -1,6 +1,9 @@
 "use client"
 
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Trash2 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -20,16 +23,24 @@ type DeleteAreaDialogProps = {
   area: ServiceArea
 }
 
-async function handleDeleteArea(areaId: string) {
-const res = await deleteServiceArea(areaId)
-
-  console.log("Delete area id:", areaId, res)
-
-}
-
 export function DeleteAreaDialog({ area }: DeleteAreaDialogProps) {
+  const [open, setOpen] = useState(false)
+  const router = useRouter()
+
+  async function handleDeleteArea(areaId: string) {
+    try {
+      await deleteServiceArea(areaId)
+      toast.success("Service area deleted successfully")
+      setOpen(false)
+      router.refresh()
+    } catch (error) {
+      console.error("Failed to delete service area:", error)
+      toast.error("Failed to delete service area")
+    }
+  }
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button
@@ -55,12 +66,13 @@ export function DeleteAreaDialog({ area }: DeleteAreaDialogProps) {
           <DialogClose render={<Button type="button" variant="outline" />}>
             Cancel
           </DialogClose>
-          <DialogClose
+          <Button
+            type="button"
+            variant="destructive"
             onClick={() => handleDeleteArea(area._id)}
-            render={<Button type="button" variant="destructive" />}
           >
             Delete
-          </DialogClose>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
