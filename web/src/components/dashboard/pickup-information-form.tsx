@@ -38,6 +38,11 @@ export function PickupInformationForm({
   onBack,
   onNext,
 }: PickupInformationFormProps) {
+  const areaOptions = areas.map((area) => ({
+    value: area._id,
+    label: area.name,
+  }));
+
   const canContinue =
     value.address.trim().length > 0 &&
     value.areaId.length > 0 &&
@@ -73,6 +78,7 @@ export function PickupInformationForm({
           <div className="space-y-2">
             <Label htmlFor="pickup-area">City or area</Label>
             <Select
+              items={areaOptions}
               value={value.areaId || null}
               onValueChange={(nextValue) => update("areaId", nextValue ?? "")}
             >
