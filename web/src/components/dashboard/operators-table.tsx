@@ -1,8 +1,6 @@
-import { Trash2 } from "lucide-react";
-
+import { DeleteOperatorDialog } from "@/components/dashboard/delete-operator-dialog";
 import { EditOperatorDialog } from "@/components/dashboard/edit-operator-dialog";
 import { OperatorStatusBadge } from "@/components/dashboard/operator-status-badge";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -21,15 +19,7 @@ function OperatorRowActions({ operator }: { operator: Operator }) {
   return (
     <div className="flex justify-end gap-1">
       <EditOperatorDialog operator={operator} />
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Delete ${operator.name}`}
-        title="Delete"
-      >
-        <Trash2 />
-      </Button>
+      <DeleteOperatorDialog operator={operator} />
     </div>
   );
 }
