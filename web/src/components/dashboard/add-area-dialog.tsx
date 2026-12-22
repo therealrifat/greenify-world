@@ -1,7 +1,9 @@
-"use client"
+﻿"use client"
 
-import type { FormEvent } from "react"
+import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
 import { Plus } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   AreaFormFields,
@@ -20,8 +22,11 @@ import {
 } from "@/components/ui/dialog"
 import { addServiceArea } from "@/lib/actions/admin"
 
-export  function AddAreaDialog() {
- async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+export function AddAreaDialog() {
+  const [open, setOpen] = useState(false)
+  const router = useRouter()
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
@@ -33,12 +38,21 @@ export  function AddAreaDialog() {
       description: String(formData.get("description") ?? ""),
       status: statusValue === "inactive" ? "inactive" : "active",
     }
-    const res = await addServiceArea(payload)
-    console.log("Area payload:", payload, res)
+
+    try {
+      const res = await addServiceArea(payload)
+      console.log("Area payload:", payload, res)
+      toast.success("Service area added successfully")
+      setOpen(false)
+      router.refresh()
+    } catch (error) {
+      console.error("Failed to add service area:", error)
+      toast.error("Failed to add service area")
+    }
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button type="button">
