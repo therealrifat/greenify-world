@@ -1,11 +1,30 @@
-import React from 'react';
+import { AreasTable } from "@/components/dashboard/areas-table";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DEMO_ACTIVE_AREAS } from "@/lib/areas";
 
-const AreasPage = () => {
-    return (
-        <div>
-            <h1>Areas Pages</h1>
-        </div>
-    );
-};
+export default function AreasPage() {
+  const areas = DEMO_ACTIVE_AREAS;
 
-export default AreasPage;
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold">View all service areas</h1>
+        <p className="text-muted-foreground">
+          Review service areas, coverage locations, and status.
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader className="gap-2 border-b">
+          <CardTitle>Service area details</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            {areas.length} service areas
+          </p>
+        </CardHeader>
+        <CardContent className="p-0">
+          <AreasTable areas={areas} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

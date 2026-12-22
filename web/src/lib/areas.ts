@@ -59,4 +59,11 @@ export const DEMO_ACTIVE_AREAS: ServiceArea[] = [
     description: "Gulshan and nearby service zone.",
     status: "inactive",
   },
+  {
+    _id: "01253fjdkfdj5dd",
+    name: "Moon",
+    cityOrDistrict: "Dhaka",
+    description: "Gulshan and nearby service zone.",
+    status: "inactive",
+  },
 ];
