@@ -1,7 +1,6 @@
-import { Pencil, Trash2 } from "lucide-react";
-
 import { AreaStatusBadge } from "@/components/dashboard/area-status-badge";
-import { Button } from "@/components/ui/button";
+import { DeleteAreaDialog } from "@/components/dashboard/delete-area-dialog";
+import { EditAreaDialog } from "@/components/dashboard/edit-area-dialog";
 import {
   Table,
   TableBody,
@@ -16,27 +15,11 @@ type AreasTableProps = {
   areas: ServiceArea[];
 };
 
-function AreaRowActions({ areaName }: { areaName: string }) {
+function AreaRowActions({ area }: { area: ServiceArea }) {
   return (
     <div className="flex justify-end gap-1">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Edit ${areaName}`}
-        title="Edit"
-      >
-        <Pencil />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Delete ${areaName}`}
-        title="Delete"
-      >
-        <Trash2 />
-      </Button>
+      <EditAreaDialog area={area} />
+      <DeleteAreaDialog area={area} />
     </div>
   );
 }
@@ -69,7 +52,7 @@ export function AreasTable({ areas }: AreasTableProps) {
               <AreaStatusBadge status={area.status} />
             </TableCell>
             <TableCell className="text-right">
-              <AreaRowActions areaName={area.name} />
+              <AreaRowActions area={area} />
             </TableCell>
           </TableRow>
         ))}
