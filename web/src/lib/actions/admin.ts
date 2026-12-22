@@ -1,3 +1,4 @@
+"use server";
 import { AreaFormValues } from "@/components/dashboard/area-form-fields";
 import { Category } from "../categories";
 import { protectedMutation } from "../core/session-server";
