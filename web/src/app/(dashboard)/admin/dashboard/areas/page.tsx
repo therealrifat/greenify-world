@@ -1,10 +1,12 @@
 import { AddAreaDialog } from "@/components/dashboard/add-area-dialog";
 import { AreasTable } from "@/components/dashboard/areas-table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getServiceArea } from "@/lib/api/admin";
 import { DEMO_ACTIVE_AREAS } from "@/lib/areas";
 
-export default function AreasPage() {
-  const areas = DEMO_ACTIVE_AREAS;
+export default async function AreasPage() {
+  // const areas = DEMO_ACTIVE_AREAS;
+  const areas = await getServiceArea()
 
   return (
     <div className="space-y-6">
