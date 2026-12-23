@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { formatCurrency } from "@/lib/request-pickup";
 import type { AdminPickupRequest } from "@/type/customer";
+import Link from "next/link";
 
 type ManageRequestsTableProps = {
   requests: AdminPickupRequest[];
@@ -71,13 +72,12 @@ export function ManageRequestsTable({ requests }: ManageRequestsTableProps) {
             </TableCell>
             <TableCell className="text-right">
               <Button
-                type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`View details for ${request.requestNumber}`}
-                title="View details"
+                aria-label={`View details for ${request._id}`}
+                render={<Link href={`/admin/dashboard/request/${request._id}`} />}
               >
-                <ArrowRight />
+              <ArrowRight />
               </Button>
             </TableCell>
           </TableRow>

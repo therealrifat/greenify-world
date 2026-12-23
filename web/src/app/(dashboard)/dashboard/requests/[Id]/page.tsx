@@ -39,9 +39,7 @@ function formatDate(value: string) {
   });
 }
 
-// function formatWeight(value: number) {
-//   return `${value.toLocaleString("en-US", { maximumFractionDigits: 2 })} kg`;
-// }
+
 
 function formatStatusLabel(value: string) {
   return value
@@ -328,7 +326,7 @@ const RequestDetails = async ({
   params: Promise<{ Id: string }>;
 }) => {
   const { Id } = await params;
-  // const request = DEMO_PICKUP_REQUESTS.find((item) => item.id === Id);
+
   const request = await requestPickupDetails(Id)
   
   console.log(request)
