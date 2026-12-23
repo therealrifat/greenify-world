@@ -1,0 +1,36 @@
+export const REQUEST_STATUS_FLOW = [
+  "REQUESTED",
+  "APPROVED",
+  "SCHEDULED",
+  "COLLECTED",
+  "PAYMENT_DUE",
+  "PAID",
+  "COMPLETED",
+] as const;
+
+export type RequestStatus = (typeof REQUEST_STATUS_FLOW)[number];
+
+export function formatPickupDate(value?: string | null) {
+  if (!value) return "—";
+
+  const date = value.includes("T") ? new Date(value) : new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+export function formatRequestId(id: string) {
+  return id.slice(-6).toUpperCase();
+}
+
+export function formatPickupStatusLabel(value: string) {
+  return value
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}

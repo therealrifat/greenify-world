@@ -9,7 +9,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getAllPickupRequest } from "@/lib/api/admin";
-import { DEMO_PICKUP_REQUESTS } from "@/lib/pickup-requests";
 
 const REQUEST_STATUS_OPTIONS = [
   { value: "all", label: "All statuses" },
