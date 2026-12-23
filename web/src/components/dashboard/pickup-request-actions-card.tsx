@@ -6,6 +6,17 @@ import { toast } from "sonner";
 import { StatusBadge } from "@/components/dashboard/request-status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -19,7 +30,7 @@ import type { PickupRequestRecord } from "@/type/customer";
 import type { ActiveOperatorOption } from "@/type/operator";
 
 import { DetailItem } from "@/components/dashboard/request-detail-item";
-import { assignOperator } from "@/lib/actions/admin";
+import { assignOperator, pickupRequestAppRej } from "@/lib/actions/admin";
 
 type PickupRequestActionsCardProps = {
   request: PickupRequestRecord;
@@ -33,6 +44,8 @@ export function PickupRequestActionsCard({
   const [selectedOperatorId, setSelectedOperatorId] = useState(
     request.assignedOperator?.operatorId ?? "",
   );
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
   const operatorOptions = operators.map((operator) => ({
     value: operator._id,
     label: operator.name,
@@ -65,12 +78,26 @@ export function PickupRequestActionsCard({
     void handleAssignOperator(selectedOperatorId);
   }
 
-  function handleApprove() {
-    console.log("APPROVED", request._id);
-  }
+  async function handleRequestStatus(status: "approve" | "reject") {
+    const payload = {
+      pickupReqId: request._id,
+      status,
+      ...(status === "reject" ? { reason: rejectReason } : {}),
+    };
 
-  function handleReject() {
-    console.log("REJECTED", request._id);
+    console.log(payload);
+
+    try {
+      const res = await pickupRequestAppRej(payload);
+      console.log(res);
+
+      if (status === "reject") {
+        setRejectOpen(false);
+        setRejectReason("");
+      }
+    } catch (error) {
+      console.error("Failed to update pickup request status:", error);
+    }
   }
 
   return (
@@ -140,12 +167,48 @@ export function PickupRequestActionsCard({
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <Button type="button" onClick={handleApprove}>
+          <Button type="button" onClick={() => void handleRequestStatus("approve")}>
             Approve
           </Button>
-          <Button type="button" variant="destructive" onClick={handleReject}>
-            Reject
-          </Button>
+
+          <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
+            <DialogTrigger
+              render={<Button type="button" variant="destructive" />}
+            >
+              Reject
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Reject pickup request</DialogTitle>
+                <DialogDescription>
+                  Provide a reason for rejecting this pickup request.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-2">
+                <Label htmlFor="reject-reason">Reason</Label>
+                <Input
+                  id="reject-reason"
+                  placeholder="Enter rejection reason"
+                  value={rejectReason}
+                  onChange={(event) => setRejectReason(event.target.value)}
+                />
+              </div>
+
+              <DialogFooter>
+                <DialogClose render={<Button type="button" variant="outline" />}>
+                  Cancel
+                </DialogClose>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => void handleRequestStatus("reject")}
+                >
+                  Reject request
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </CardContent>
     </Card>

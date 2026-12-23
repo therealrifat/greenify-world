@@ -2,7 +2,6 @@ import { ObjectId } from "mongodb";
 import { db } from "../../config/db.js";
 import { adminService } from "./admin.service.js";
 
-
 const dbCatagory = db.collection("categories");
 const dbServiceAreas = db.collection("services-area");
 const dbUsers = db.collection("user");
@@ -105,11 +104,13 @@ const getOperators = async (req, res) => {
   res.send(result);
 };
 const getActiveOperators = async (req, res) => {
-  const operators = { role: "operator", status:"active" };
-  const result = await dbUsers.find(operators).project({
+  const operators = { role: "operator", status: "active" };
+  const result = await dbUsers
+    .find(operators)
+    .project({
       _id: 1,
       name: 1,
-      phone:1
+      phone: 1,
     })
     .toArray();
   res.send(result);
@@ -117,15 +118,15 @@ const getActiveOperators = async (req, res) => {
 
 const deleteOperator = async (req, res) => {
   const { id } = req.params;
-  const result = await dbUsers.deleteOne({ _id: new ObjectId(id)})
-  res.send(result)
+  const result = await dbUsers.deleteOne({ _id: new ObjectId(id) });
+  res.send(result);
 };
 
-const updateOperator = async (req, res)=>{
-    const { id } = req.params;
+const updateOperator = async (req, res) => {
+  const { id } = req.params;
   const { _id, ...update } = req.body;
 
-    if (Object.keys(update).length === 0) {
+  if (Object.keys(update).length === 0) {
     return res.status(400).send({ message: "No fields to update" });
   }
 
@@ -136,44 +137,40 @@ const updateOperator = async (req, res)=>{
   );
 
   res.send(result);
-}
+};
 
-const getPickupRequests = async (req, res)=>{
-const pipeline = [
-  {
-    $set: {
-      customerId: {
-        $toObjectId: "$customerId"
-      }
-    }
-  },
-  {
-    $lookup: {
-      from: "user",
-      localField: "customerId",
-      foreignField: "_id",
-      as: "customer"
-    }
-  },
-  {
-    $unwind: "$customer"
-  },
-  {
-    $set: {
-      customerName: "$customer.name"
-    }
-  },
-  {
-    $unset: ["customerId", "customer"]
-  }
-];
-  const  result = await dbPickUpRequest.aggregate(pipeline).toArray()
-  res.send(result)
-
-
-}
-
-
+const getPickupRequests = async (req, res) => {
+  const pipeline = [
+    {
+      $set: {
+        customerId: {
+          $toObjectId: "$customerId",
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "user",
+        localField: "customerId",
+        foreignField: "_id",
+        as: "customer",
+      },
+    },
+    {
+      $unwind: "$customer",
+    },
+    {
+      $set: {
+        customerName: "$customer.name",
+      },
+    },
+    {
+      $unset: ["customerId", "customer"],
+    },
+  ];
+  const result = await dbPickUpRequest.aggregate(pipeline).toArray();
+  res.send(result);
+};
 
 const getPickupRequestDetails = async (req, res) => {
   const { id } = req.params;
@@ -181,35 +178,35 @@ const getPickupRequestDetails = async (req, res) => {
   const pipeline = [
     {
       $match: {
-        _id: new ObjectId(id)
-      }
+        _id: new ObjectId(id),
+      },
     },
     {
       $set: {
         customerId: {
-          $toObjectId: "$customerId"
-        }
-      }
+          $toObjectId: "$customerId",
+        },
+      },
     },
     {
       $lookup: {
         from: "user",
         localField: "customerId",
         foreignField: "_id",
-        as: "customer"
-      }
+        as: "customer",
+      },
     },
     {
-      $unwind: "$customer"
+      $unwind: "$customer",
     },
     {
       $set: {
-        customerName: "$customer.name"
-      }
+        customerName: "$customer.name",
+      },
     },
     {
-      $unset: ["customerId", "customer"]
-    }
+      $unset: ["customerId", "customer"],
+    },
   ];
 
   const result = await dbPickUpRequest.aggregate(pipeline).toArray();
@@ -217,27 +214,49 @@ const getPickupRequestDetails = async (req, res) => {
   res.send(result);
 };
 
-const assignOpPickupRequest = async(req,res)=>{
-    const { id } = req.params;
-  const {pickupRequestId,...assignedOperator} = req.body;
-
- 
+const assignOpPickupRequest = async (req, res) => {
+  const { id } = req.params;
+  const { pickupRequestId, ...assignedOperator } = req.body;
 
   const result = await dbPickUpRequest.updateOne(
     {
-      _id: new ObjectId(id)
+      _id: new ObjectId(id),
     },
     {
       $set: {
-        assignedOperator: assignedOperator
-      }
-    }
+        assignedOperator: assignedOperator,
+      },
+    },
   );
 
   res.send(result);
-}
+};
 
+const pickupRequestAppRej = async (req, res) => {
+  const { id } = req.params;
+  const { status, reason } = req.body;
 
+  const nextStatus =
+    status === "approve" ? "APPROVED" : status === "reject" ? "REJECTED" : null;
+
+  if (!nextStatus) {
+    return res.status(400).send({ message: "Invalid status" });
+  }
+
+  const update = { request: nextStatus };
+
+  if (nextStatus === "REJECTED") {
+    update.rejectionReason = reason ?? "";
+  }
+
+  const result = await dbPickUpRequest.findOneAndUpdate(
+    { _id: new ObjectId(id) },
+    { $set: update },
+    { returnDocument: "after" },
+  );
+
+  res.send(result);
+};
 
 export default {
   getUsersList,
@@ -256,5 +275,6 @@ export default {
   getPickupRequests,
   getPickupRequestDetails,
   getActiveOperators,
-  assignOpPickupRequest
+  assignOpPickupRequest,
+  pickupRequestAppRej,
 };

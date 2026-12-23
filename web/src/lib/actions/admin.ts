@@ -70,3 +70,21 @@ export const assignOperator = async (updateData: AssignOperatorPayload) => {
 
   return res.json();
 };
+type PickupRequestStatusPayload = {
+  pickupReqId: string;
+  status: "approve" | "reject";
+  reason?: string;
+};
+
+export const pickupRequestAppRej = async (
+  updateData: PickupRequestStatusPayload,
+) => {
+  const api = `${BASE_URL}/api/admin/pickup-request/status/${updateData.pickupReqId}`;
+  const res = await protectedMutation(api, "PATCH", updateData);
+
+  if (!res.ok) {
+    throw new Error("Failed to update pickup request status");
+  }
+
+  return res.json();
+};
