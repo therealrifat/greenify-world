@@ -1,12 +1,5 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-
-import { PickupDetailsCard } from "@/components/dashboard/pickup-details-card";
 import { PickupRequestActionsCard } from "@/components/dashboard/pickup-request-actions-card";
-import { PickupRequestNotFound } from "@/components/dashboard/pickup-request-not-found";
-import { RequestTimeline } from "@/components/dashboard/request-timeline";
-import { WasteBreakdownCard } from "@/components/dashboard/waste-breakdown-card";
-import { Button } from "@/components/ui/button";
+import { PickupRequestDetailsView } from "@/components/dashboard/pickup-request-details-view";
 import { getActiveOperator, getPickupRequestDetails } from "@/lib/api/admin";
 import type { AdminPickupRequest } from "@/type/customer";
 import type { ActiveOperatorOption } from "@/type/operator";
@@ -37,54 +30,18 @@ const AdminRequestPage = async ({
     operators = [];
   }
 
-  if (!request?._id) {
-    return (
-      <PickupRequestNotFound
-        backHref="/admin/dashboard/request"
-        message="The pickup request you are looking for does not exist."
-      />
-    );
-  }
-
   return (
-    <div className="space-y-6">
-      <div className="space-y-4">
-        <Button
-          variant="ghost"
-          className="w-fit px-0"
-          render={<Link href="/admin/dashboard/request" />}
-        >
-          <ArrowLeft />
-          Back to requests
-        </Button>
-
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-muted-foreground">
-            {request.requestNumber}
-          </p>
-          <h1 className="text-2xl font-semibold">Request details</h1>
-          <p className="text-muted-foreground">
-            Review the pickup and collection information for this request.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Customer:{" "}
-            <span className="font-medium text-foreground">
-              {request.customerName}
-            </span>
-          </p>
-        </div>
-
-        <RequestTimeline currentStatus={request.request} />
-      </div>
-
-      <PickupDetailsCard request={request} showCustomerName />
-      <WasteBreakdownCard request={request} />
-      <div className="flex justify-end">
-        <div className="w-full lg:max-w-xl">
+    <PickupRequestDetailsView
+      request={request}
+      backHref="/admin/dashboard/request"
+      notFoundMessage="The pickup request you are looking for does not exist."
+      showCustomerName
+      actions={
+        request?._id ? (
           <PickupRequestActionsCard request={request} operators={operators} />
-        </div>
-      </div>
-    </div>
+        ) : null
+      }
+    />
   );
 };
 

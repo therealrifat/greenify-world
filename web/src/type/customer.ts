@@ -67,4 +67,8 @@ export type AdminPickupRequest = PickupRequestRecord & {
   customerName: string;
 };
 
+export type OperatorPickupRequest = PickupRequestRecord & {
+  customerName: string;
+};
+
 

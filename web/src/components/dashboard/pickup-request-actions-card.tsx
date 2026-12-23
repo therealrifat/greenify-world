@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { StatusBadge } from "@/components/dashboard/request-status-badge";
@@ -46,6 +47,7 @@ export function PickupRequestActionsCard({
   );
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
+  const router = useRouter();
   const operatorOptions = operators.map((operator) => ({
     value: operator._id,
     label: operator.name,
@@ -91,12 +93,21 @@ export function PickupRequestActionsCard({
       const res = await pickupRequestAppRej(payload);
       console.log(res);
 
+      toast.success(
+        status === "approve"
+          ? "Pickup request approved successfully"
+          : "Pickup request rejected successfully",
+      );
+
       if (status === "reject") {
         setRejectOpen(false);
         setRejectReason("");
       }
+
+      router.refresh();
     } catch (error) {
       console.error("Failed to update pickup request status:", error);
+      toast.error("Failed to update pickup request status");
     }
   }
 
