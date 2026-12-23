@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { CategoryPicker } from "@/components/dashboard/category-picker";
 import { CategoryQuantityForm } from "@/components/dashboard/category-quantity-form";
@@ -38,7 +40,9 @@ const RequestPickUp = () => {
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [pickupInfo, setPickupInfo] =
     useState<PickupInformation>(INITIAL_PICKUP_INFO);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const router = useRouter();
   const { data: session } = authClient.useSession();
   const userId = session?.user.id;
 
@@ -65,20 +69,30 @@ const RequestPickUp = () => {
 
   async function handleSubmitRequest() {
     if (!userId) {
-      console.error("Unable to submit request: user is not authenticated.");
+      toast.error("You must be signed in to submit a pickup request");
       return;
     }
 
-    const payload = buildPickupRequestPayload(
-      selectedCategories,
-      quantities,
-      pickupInfo,
-      areas,
-      userId,
-    );
+    setIsSubmitting(true);
 
-    const res = await addRequestPickup(payload);
-    console.log("afterload data:", res);
+    try {
+      const payload = buildPickupRequestPayload(
+        selectedCategories,
+        quantities,
+        pickupInfo,
+        areas,
+        userId,
+      );
+
+      await addRequestPickup(payload);
+      toast.success("Pickup request submitted successfully");
+      router.push("/dashboard/requests");
+    } catch (error) {
+      console.error("Failed to submit pickup request:", error);
+      toast.error("Failed to submit pickup request");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -140,6 +154,7 @@ const RequestPickUp = () => {
           areas={areas}
           onBack={() => setStep(PICKUP_INFO_STEP)}
           onSubmit={handleSubmitRequest}
+          isSubmitting={isSubmitting}
         />
       )}
     </div>

@@ -26,6 +26,7 @@ type ReviewRequestProps = {
   areas: ServiceArea[];
   onBack: () => void;
   onSubmit: () => void;
+  isSubmitting?: boolean;
 };
 
 function DetailRow({ label, value }: { label: string; value: string }) {
@@ -44,6 +45,7 @@ export function ReviewRequest({
   areas,
   onBack,
   onSubmit,
+  isSubmitting = false,
 }: ReviewRequestProps) {
   const total = getEstimatedCollectionFee(categories, quantities);
   const instructions = pickupInfo.instructions.trim();
@@ -133,10 +135,12 @@ export function ReviewRequest({
       </Card>
 
       <div className="flex flex-wrap gap-3">
-        <Button variant="outline" onClick={onBack}>
+        <Button variant="outline" onClick={onBack} disabled={isSubmitting}>
           Back
         </Button>
-        <Button onClick={onSubmit}>Submit request</Button>
+        <Button onClick={onSubmit} disabled={isSubmitting}>
+          {isSubmitting ? "Submitting..." : "Submit request"}
+        </Button>
       </div>
     </section>
   );
