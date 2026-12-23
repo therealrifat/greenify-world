@@ -7,8 +7,9 @@ import { PickupRequestNotFound } from "@/components/dashboard/pickup-request-not
 import { RequestTimeline } from "@/components/dashboard/request-timeline";
 import { WasteBreakdownCard } from "@/components/dashboard/waste-breakdown-card";
 import { Button } from "@/components/ui/button";
-import { getPickupRequestDetails } from "@/lib/api/admin";
+import { getActiveOperator, getPickupRequestDetails } from "@/lib/api/admin";
 import type { AdminPickupRequest } from "@/type/customer";
+import type { ActiveOperatorOption } from "@/type/operator";
 
 const AdminRequestPage = async ({
   params,
@@ -18,14 +19,22 @@ const AdminRequestPage = async ({
   const { Id } = await params;
 
   let request: AdminPickupRequest | null | undefined;
+  let operators: ActiveOperatorOption[] = [];
+
   try {
-    const result = await getPickupRequestDetails(Id);
+    const [result, activeOperators] = await Promise.all([
+      getPickupRequestDetails(Id),
+      getActiveOperator(),
+    ]);
+
     request = (Array.isArray(result) ? result[0] : result) as
       | AdminPickupRequest
       | null
       | undefined;
+    operators = Array.isArray(activeOperators) ? activeOperators : [];
   } catch {
     request = null;
+    operators = [];
   }
 
   if (!request?._id) {
@@ -72,7 +81,7 @@ const AdminRequestPage = async ({
       <WasteBreakdownCard request={request} />
       <div className="flex justify-end">
         <div className="w-full lg:max-w-xl">
-          <PickupRequestActionsCard request={request} />
+          <PickupRequestActionsCard request={request} operators={operators} />
         </div>
       </div>
     </div>

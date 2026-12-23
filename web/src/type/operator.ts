@@ -6,3 +6,8 @@ export type Operator = {
   phone: string;
   status: OperatorStatus;
 };
+
+export type ActiveOperatorOption = {
+  _id: string;
+  name: string;
+};

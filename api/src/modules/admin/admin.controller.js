@@ -104,6 +104,15 @@ const getOperators = async (req, res) => {
   const result = await dbUsers.find(operators).toArray();
   res.send(result);
 };
+const getActiveOperators = async (req, res) => {
+  const operators = { role: "operator", status:"active" };
+  const result = await dbUsers.find(operators).project({
+      _id: 1,
+      name: 1
+    })
+    .toArray();
+  res.send(result);
+};
 
 const deleteOperator = async (req, res) => {
   const { id } = req.params;
@@ -224,5 +233,6 @@ export default {
   deleteOperator,
   updateOperator,
   getPickupRequests,
-  getPickupRequestDetails
+  getPickupRequestDetails,
+  getActiveOperators
 };

@@ -1,4 +1,5 @@
 import { authFetch } from "../core/session-server";
+import type { ActiveOperatorOption } from "@/type/operator";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -35,3 +36,11 @@ export const getPickupRequestDetails = async (id:string) => {
   const res = await authFetch(api);
   return res.json();
 };
+
+export const getActiveOperator = async (): Promise<ActiveOperatorOption[]> => {
+  const api = `${BASE_URL}/api/admin/active-operators/`;
+  const res = await authFetch(api);
+  return res.json();
+};
+
+
