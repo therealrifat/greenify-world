@@ -14,13 +14,15 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Operator } from "@/lib/operators";
+import { deleteOperator } from "@/lib/actions/admin";
 
 type DeleteOperatorDialogProps = {
   operator: Operator;
 };
 
-function handleDeleteOperator(operatorId: string) {
-  console.log("Delete operator id:", operatorId);
+async function handleDeleteOperator(operatorId: string) {
+  const res = await deleteOperator(operatorId)
+  console.log("Delete operator id:", operatorId, res);
 }
 
 export function DeleteOperatorDialog({ operator }: DeleteOperatorDialogProps) {

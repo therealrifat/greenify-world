@@ -4,6 +4,7 @@ import { adminService } from "./admin.service.js";
 
 const dbCatagory = db.collection("categories");
 const dbServiceAreas = db.collection("services-area");
+const dbUsers = db.collection("user");
 
 const getUsersList = async (req, res) => {
   const users = await adminService.getUsers();
@@ -72,12 +73,12 @@ const deleteServiceArea = async (req, res) => {
   res.send(result);
 };
 
-const addServiceArea = async (req, res)=>{
-  const body = req.body
+const addServiceArea = async (req, res) => {
+  const body = req.body;
   const result = await dbServiceAreas.insertOne(body);
   res.send(result);
-  console.log(result)
-}
+  console.log(result);
+};
 
 const updateSeviceArea = async (req, res) => {
   const { id } = req.params;
@@ -96,6 +97,17 @@ const updateSeviceArea = async (req, res) => {
   res.send(result);
 };
 
+const getOperators = async (req, res) => {
+  const operators = { role: "operator" };
+  const result = await dbUsers.find(operators).toArray();
+  res.send(result);
+};
+
+const deleteOperator = async (req, res) => {
+  const { id } = req.params;
+  const result = await dbUsers.deleteOne({ _id: new ObjectId(id)})
+  res.send(result)
+};
 export default {
   getUsersList,
   addCategories,
@@ -106,5 +118,7 @@ export default {
   getServicesArea,
   deleteServiceArea,
   addServiceArea,
-  updateSeviceArea
+  updateSeviceArea,
+  getOperators,
+  deleteOperator
 };

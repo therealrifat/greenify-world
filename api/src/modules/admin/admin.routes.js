@@ -14,3 +14,7 @@ adminRouter.get("/service-area", adminController.getServicesArea)
 adminRouter.delete("/service-area/:id", adminController.deleteServiceArea)
 adminRouter.post("/service-area/", adminController.addServiceArea)
 adminRouter.patch("/service-area/:id", adminController.updateSeviceArea)
+
+// operator 
+adminRouter.get("/operators/", adminController.getOperators)
+adminRouter.delete("/operators/:id", adminController.deleteOperator)

@@ -39,5 +39,10 @@ export const updateServiceArea = async (id: string, updateData: AreaFormValues) 
   return res.json();
 };
 
+export const deleteOperator = async (id: string) => {
+  const api = `${BASE_URL}/api/admin/operators/${id}`;
+  const res = await protectedMutation(api, "DELETE");
+  return res.json();
+};
 
 

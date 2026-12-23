@@ -19,3 +19,10 @@ export const getServiceArea = async () => {
   const res = await authFetch(api);
   return res.json();
 };
+export const getOperators = async () => {
+  const api = `${BASE_URL}/api/admin/operators`;
+  const res = await authFetch(api);
+  return res.json();
+};
+
+

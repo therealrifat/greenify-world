@@ -1,10 +1,10 @@
 import { AddOperatorDialog } from "@/components/dashboard/add-operator-dialog";
 import { OperatorsTable } from "@/components/dashboard/operators-table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DEMO_OPERATORS } from "@/lib/operators";
+import { getOperators } from "@/lib/api/admin";
 
-export default function ManageOperators() {
-  const operators = DEMO_OPERATORS;
+export default async function ManageOperators() {
+  const operators = await getOperators();
 
   return (
     <div className="space-y-6">
