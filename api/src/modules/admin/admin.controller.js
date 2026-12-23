@@ -108,7 +108,8 @@ const getActiveOperators = async (req, res) => {
   const operators = { role: "operator", status:"active" };
   const result = await dbUsers.find(operators).project({
       _id: 1,
-      name: 1
+      name: 1,
+      phone:1
     })
     .toArray();
   res.send(result);
@@ -216,6 +217,26 @@ const getPickupRequestDetails = async (req, res) => {
   res.send(result);
 };
 
+const assignOpPickupRequest = async(req,res)=>{
+    const { id } = req.params;
+  const {pickupRequestId,...assignedOperator} = req.body;
+
+ 
+
+  const result = await dbPickUpRequest.updateOne(
+    {
+      _id: new ObjectId(id)
+    },
+    {
+      $set: {
+        assignedOperator: assignedOperator
+      }
+    }
+  );
+
+  res.send(result);
+}
+
 
 
 export default {
@@ -234,5 +255,6 @@ export default {
   updateOperator,
   getPickupRequests,
   getPickupRequestDetails,
-  getActiveOperators
+  getActiveOperators,
+  assignOpPickupRequest
 };

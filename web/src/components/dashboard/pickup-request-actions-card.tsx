@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { StatusBadge } from "@/components/dashboard/request-status-badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import type { PickupRequestRecord } from "@/type/customer";
 import type { ActiveOperatorOption } from "@/type/operator";
 
 import { DetailItem } from "@/components/dashboard/request-detail-item";
+import { assignOperator } from "@/lib/actions/admin";
 
 type PickupRequestActionsCardProps = {
   request: PickupRequestRecord;
@@ -36,12 +38,31 @@ export function PickupRequestActionsCard({
     label: operator.name,
   }));
 
-  function handleAssignOperator(operatorId: string) {
-    console.log("Selected operator id:", operatorId);
+  async function handleAssignOperator(operatorId: string) {
+    const selectedOperator = operators.find(
+      (operator) => operator._id === operatorId,
+    );
+
+    if (!selectedOperator) return;
+
+    const payload = {
+      operatorId,
+      name: selectedOperator.name,
+      phone: selectedOperator.phone,
+      pickupRequestId: request._id,
+    };
+
+    try {
+      await assignOperator(payload);
+      toast.success("Operator assigned successfully");
+    } catch (error) {
+      console.error("Failed to assign operator:", error);
+      toast.error("Failed to assign operator");
+    }
   }
 
   function handleSaveOperator() {
-    handleAssignOperator(selectedOperatorId);
+    void handleAssignOperator(selectedOperatorId);
   }
 
   function handleApprove() {

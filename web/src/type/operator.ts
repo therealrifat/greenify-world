@@ -10,4 +10,5 @@ export type Operator = {
 export type ActiveOperatorOption = {
   _id: string;
   name: string;
+  phone: string;
 };

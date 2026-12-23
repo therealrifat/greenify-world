@@ -1,0 +1,12 @@
+import { Router } from "express";
+import operatorController from "./operator.controller.js";
+
+
+export const operatorRouter = Router()
+
+operatorRouter.get('/', (req, res)=>{
+    res.send({mess: "you are not ready for this "})
+})
+
+
+operatorRouter.get("/pickup-request/:id", operatorController.getPickupRequest)

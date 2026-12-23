@@ -2,7 +2,7 @@
 import { AreaFormValues } from "@/components/dashboard/area-form-fields";
 import { Category } from "../categories";
 import { protectedMutation } from "../core/session-server";
-import { Operator } from "@/type/operator";
+import {  Operator } from "@/type/operator";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -51,5 +51,22 @@ export const deleteOperator = async (id: string) => {
 export const updateOperator = async (id: string, updateData:Operator) => {
   const api = `${BASE_URL}/api/admin/operators/${id}`;
   const res = await protectedMutation(api, "PATCH", updateData);
+  return res.json();
+};
+type AssignOperatorPayload = {
+  operatorId: string;
+  name: string;
+  phone: string;
+  pickupRequestId: string;
+};
+
+export const assignOperator = async (updateData: AssignOperatorPayload) => {
+  const api = `${BASE_URL}/api/admin/pickup-request/op-assign/${updateData.pickupRequestId}`;
+  const res = await protectedMutation(api, "PATCH", updateData);
+
+  if (!res.ok) {
+    throw new Error("Failed to assign operator");
+  }
+
   return res.json();
 };

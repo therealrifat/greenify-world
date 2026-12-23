@@ -1,6 +1,7 @@
 import express from "express";
 import { adminRouter } from "../modules/admin/admin.routes.js";
 import { custormerRouter } from "../modules/customer/customer.routes.js";
+import { operatorRouter } from "../modules/operator/operator.routes.js";
 
 
 const router = express.Router()
@@ -14,6 +15,7 @@ router.get('/' , (req, res)=>{
 router.use("/customer", custormerRouter)
 
 router.use("/admin", adminRouter)
+router.use("/operator", operatorRouter)
 
 
 
