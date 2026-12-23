@@ -24,3 +24,4 @@ adminRouter.patch("/operators/:id", adminController.updateOperator)
 // request 
 
 adminRouter.get("/pickup-requests/", adminController.getPickupRequests)
+adminRouter.get("/pickup-request/:id", adminController.getPickupRequestDetails)

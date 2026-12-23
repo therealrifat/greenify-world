@@ -30,3 +30,8 @@ export const getAllPickupRequest = async () => {
   const res = await authFetch(api);
   return res.json();
 };
+export const getPickupRequestDetails = async (id:string) => {
+  const api = `${BASE_URL}/api/admin/pickup-request/${id}`;
+  const res = await authFetch(api);
+  return res.json();
+};

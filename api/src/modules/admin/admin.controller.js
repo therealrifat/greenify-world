@@ -165,6 +165,50 @@ const pipeline = [
 
 
 
+const getPickupRequestDetails = async (req, res) => {
+  const { id } = req.params;
+
+  const pipeline = [
+    {
+      $match: {
+        _id: new ObjectId(id)
+      }
+    },
+    {
+      $set: {
+        customerId: {
+          $toObjectId: "$customerId"
+        }
+      }
+    },
+    {
+      $lookup: {
+        from: "user",
+        localField: "customerId",
+        foreignField: "_id",
+        as: "customer"
+      }
+    },
+    {
+      $unwind: "$customer"
+    },
+    {
+      $set: {
+        customerName: "$customer.name"
+      }
+    },
+    {
+      $unset: ["customerId", "customer"]
+    }
+  ];
+
+  const result = await dbPickUpRequest.aggregate(pipeline).toArray();
+
+  res.send(result);
+};
+
+
+
 export default {
   getUsersList,
   addCategories,
@@ -179,5 +223,6 @@ export default {
   getOperators,
   deleteOperator,
   updateOperator,
-  getPickupRequests
+  getPickupRequests,
+  getPickupRequestDetails
 };

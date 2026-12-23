@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getAllPickupRequest } from "@/lib/api/admin";
-
+import { DEMO_PICKUP_REQUESTS } from "@/lib/pickup-requests";
 
 const REQUEST_STATUS_OPTIONS = [
   { value: "all", label: "All statuses" },
@@ -24,7 +24,7 @@ const REQUEST_STATUS_OPTIONS = [
 
 export default async function ManageRequest() {
   const pickupRequest = await getAllPickupRequest()
-  console.log(pickupRequest)
+
   return (
     <div className="space-y-6">
       <div className="space-y-1">
