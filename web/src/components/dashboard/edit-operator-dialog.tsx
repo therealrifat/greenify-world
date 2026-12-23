@@ -1,7 +1,9 @@
 "use client"
 
-import type { FormEvent } from "react"
+import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
 import { Pencil } from "lucide-react"
+import { toast } from "sonner"
 
 import { OperatorFormFields } from "@/components/dashboard/operator-form-fields"
 import { Button } from "@/components/ui/button"
@@ -16,13 +18,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import type { Operator, OperatorStatus } from "@/lib/operators"
+import { updateOperator } from "@/lib/actions/admin"
 
 type EditOperatorDialogProps = {
   operator: Operator
 }
 
 export function EditOperatorDialog({ operator }: EditOperatorDialogProps) {
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [open, setOpen] = useState(false)
+  const router = useRouter()
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
@@ -35,11 +41,19 @@ export function EditOperatorDialog({ operator }: EditOperatorDialogProps) {
       status: (statusValue === "deactive" ? "deactive" : "active") as OperatorStatus,
     }
 
-    console.log("Updated operator payload:", payload)
+    try {
+      await updateOperator(operator._id, payload)
+      toast.success("Operator updated successfully")
+      setOpen(false)
+      router.refresh()
+    } catch (error) {
+      console.error("Failed to update operator:", error)
+      toast.error("Failed to update operator")
+    }
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button

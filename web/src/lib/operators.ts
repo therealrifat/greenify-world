@@ -9,6 +9,8 @@ export type Operator = {
   status: OperatorStatus;
 };
 
+
+
 export const DEMO_OPERATORS: Operator[] = [
   {
     _id: "op-1001",

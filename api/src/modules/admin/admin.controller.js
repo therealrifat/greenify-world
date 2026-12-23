@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import { db } from "../../config/db.js";
 import { adminService } from "./admin.service.js";
 
+
 const dbCatagory = db.collection("categories");
 const dbServiceAreas = db.collection("services-area");
 const dbUsers = db.collection("user");
@@ -108,6 +109,24 @@ const deleteOperator = async (req, res) => {
   const result = await dbUsers.deleteOne({ _id: new ObjectId(id)})
   res.send(result)
 };
+
+const updateOperator = async (req, res)=>{
+    const { id } = req.params;
+  const { _id, ...update } = req.body;
+
+    if (Object.keys(update).length === 0) {
+    return res.status(400).send({ message: "No fields to update" });
+  }
+
+  const result = await dbUsers.findOneAndUpdate(
+    { _id: new ObjectId(id) },
+    { $set: update },
+    { returnDocument: "after" },
+  );
+
+  res.send(result);
+}
+
 export default {
   getUsersList,
   addCategories,
@@ -120,5 +139,6 @@ export default {
   addServiceArea,
   updateSeviceArea,
   getOperators,
-  deleteOperator
+  deleteOperator,
+  updateOperator
 };

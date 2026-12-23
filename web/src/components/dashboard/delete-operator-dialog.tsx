@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,14 +23,24 @@ type DeleteOperatorDialogProps = {
   operator: Operator;
 };
 
-async function handleDeleteOperator(operatorId: string) {
-  const res = await deleteOperator(operatorId)
-  console.log("Delete operator id:", operatorId, res);
-}
-
 export function DeleteOperatorDialog({ operator }: DeleteOperatorDialogProps) {
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+
+  async function handleDeleteOperator(operatorId: string) {
+    try {
+      await deleteOperator(operatorId);
+      toast.success("Operator deleted successfully");
+      setOpen(false);
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to delete operator:", error);
+      toast.error("Failed to delete operator");
+    }
+  }
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button
@@ -53,12 +66,13 @@ export function DeleteOperatorDialog({ operator }: DeleteOperatorDialogProps) {
           <DialogClose render={<Button type="button" variant="outline" />}>
             Cancel
           </DialogClose>
-          <DialogClose
+          <Button
+            type="button"
+            variant="destructive"
             onClick={() => handleDeleteOperator(operator._id)}
-            render={<Button type="button" variant="destructive" />}
           >
             Delete
-          </DialogClose>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
