@@ -13,7 +13,7 @@ import {
 import { formatCurrency } from "@/lib/request-pickup";
 import type { AdminPickupRequest } from "@/type/customer";
 import Link from "next/link";
-import { formatId } from "@/app/(dashboard)/dashboard/requests/page";
+import { formatId } from "@/app/(dashboard)/(customer)/dashboard/requests/page";
 
 type ManageRequestsTableProps = {
   requests: AdminPickupRequest[];
