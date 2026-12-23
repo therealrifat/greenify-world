@@ -19,3 +19,8 @@ adminRouter.patch("/service-area/:id", adminController.updateSeviceArea)
 adminRouter.get("/operators/", adminController.getOperators)
 adminRouter.delete("/operators/:id", adminController.deleteOperator)
 adminRouter.patch("/operators/:id", adminController.updateOperator)
+
+
+// request 
+
+adminRouter.get("/pickup-requests/", adminController.getPickupRequests)

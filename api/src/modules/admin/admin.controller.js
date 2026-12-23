@@ -6,6 +6,7 @@ import { adminService } from "./admin.service.js";
 const dbCatagory = db.collection("categories");
 const dbServiceAreas = db.collection("services-area");
 const dbUsers = db.collection("user");
+const dbPickUpRequest = db.collection("request-pickup");
 
 const getUsersList = async (req, res) => {
   const users = await adminService.getUsers();
@@ -127,6 +128,43 @@ const updateOperator = async (req, res)=>{
   res.send(result);
 }
 
+const getPickupRequests = async (req, res)=>{
+const pipeline = [
+  {
+    $set: {
+      customerId: {
+        $toObjectId: "$customerId"
+      }
+    }
+  },
+  {
+    $lookup: {
+      from: "user",
+      localField: "customerId",
+      foreignField: "_id",
+      as: "customer"
+    }
+  },
+  {
+    $unwind: "$customer"
+  },
+  {
+    $set: {
+      customerName: "$customer.name"
+    }
+  },
+  {
+    $unset: ["customerId", "customer"]
+  }
+];
+  const  result = await dbPickUpRequest.aggregate(pipeline).toArray()
+  res.send(result)
+
+
+}
+
+
+
 export default {
   getUsersList,
   addCategories,
@@ -140,5 +178,6 @@ export default {
   updateSeviceArea,
   getOperators,
   deleteOperator,
-  updateOperator
+  updateOperator,
+  getPickupRequests
 };

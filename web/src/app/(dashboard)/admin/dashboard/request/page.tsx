@@ -8,7 +8,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { DEMO_PICKUP_REQUESTS } from "@/lib/pickup-requests";
+import { getAllPickupRequest } from "@/lib/api/admin";
+
 
 const REQUEST_STATUS_OPTIONS = [
   { value: "all", label: "All statuses" },
@@ -21,7 +22,9 @@ const REQUEST_STATUS_OPTIONS = [
   { value: "COMPLETED", label: "Completed" },
 ] as const;
 
-export default function ManageRequest() {
+export default async function ManageRequest() {
+  const pickupRequest = await getAllPickupRequest()
+  console.log(pickupRequest)
   return (
     <div className="space-y-6">
       <div className="space-y-1">
@@ -37,7 +40,7 @@ export default function ManageRequest() {
             <div className="space-y-1">
               <CardTitle>All requests</CardTitle>
               <p className="text-sm text-muted-foreground">
-                {DEMO_PICKUP_REQUESTS.length} requests
+                {pickupRequest.length} requests
               </p>
             </div>
 
@@ -76,7 +79,7 @@ export default function ManageRequest() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <ManageRequestsTable requests={DEMO_PICKUP_REQUESTS} />
+          <ManageRequestsTable requests={pickupRequest} />
         </CardContent>
       </Card>
     </div>

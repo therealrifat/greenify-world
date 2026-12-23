@@ -13,6 +13,7 @@ import {
 import { formatCurrency } from "@/lib/request-pickup";
 import type { AdminPickupRequest } from "@/type/customer";
 import Link from "next/link";
+import { formatId } from "@/app/(dashboard)/dashboard/requests/page";
 
 type ManageRequestsTableProps = {
   requests: AdminPickupRequest[];
@@ -52,7 +53,7 @@ export function ManageRequestsTable({ requests }: ManageRequestsTableProps) {
         {requests.map((request) => (
           <TableRow key={request._id}>
             <TableCell className="font-medium">
-              {request.requestNumber}
+              {formatId(request._id)}
             </TableCell>
             <TableCell>{request.customerName}</TableCell>
             <TableCell>
