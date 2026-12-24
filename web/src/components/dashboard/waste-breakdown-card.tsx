@@ -1,4 +1,9 @@
+"use client";
+
+import { useCollectionRecording } from "@/components/dashboard/collection-recording-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { getCollectionRowKey } from "@/lib/collection-recording";
 import {
   Table,
   TableBody,
@@ -24,6 +29,8 @@ function getWasteCategories(items: PickupRequestRecord["items"]) {
 }
 
 export function WasteBreakdownCard({ request }: WasteBreakdownCardProps) {
+  const recording = useCollectionRecording();
+  const isRecording = Boolean(recording?.isRecording);
   const estimatedWeightKg = getEstimatedWeightKg(request.items);
   const wasteCategories = getWasteCategories(request.items);
 
@@ -52,7 +59,30 @@ export function WasteBreakdownCard({ request }: WasteBreakdownCardProps) {
                 <TableCell className="font-medium">{item.name}</TableCell>
                 <TableCell className="text-right">{item.quantityKg}</TableCell>
                 <TableCell className="text-right">
-                  {item.actualWeightKg === null ? "—" : item.actualWeightKg}
+                  {isRecording ? (
+                    <Input
+                      type="number"
+                      min="0"
+                      step="any"
+                      aria-label={`Actual weight for ${item.name}`}
+                      className="ml-auto w-24 text-right"
+                      value={
+                        recording?.actualWeights[
+                          getCollectionRowKey(item.categoryId, index)
+                        ] ?? ""
+                      }
+                      onChange={(event) =>
+                        recording?.setActualWeight(
+                          getCollectionRowKey(item.categoryId, index),
+                          event.target.value,
+                        )
+                      }
+                    />
+                  ) : item.actualWeightKg === null ? (
+                    "—"
+                  ) : (
+                    item.actualWeightKg
+                  )}
                 </TableCell>
                 <TableCell className="text-right">
                   {formatCurrency(item.unitPrice)}

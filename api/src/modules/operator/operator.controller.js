@@ -2,14 +2,13 @@ import { ObjectId } from "mongodb";
 import { db } from "../../config/db.js";
 
 const dbPickUpRequest = db.collection("request-pickup");
-const dbUsers = db.collection("user");
 
 const getPickupRequest = async (req, res) => {
   const { id } = req.params;
   const pipeline = [
     {
       $match: {
-       "assignedOperator.operatorId": id,
+        "assignedOperator.operatorId": id,
       },
     },
     {
@@ -39,9 +38,7 @@ const getPickupRequest = async (req, res) => {
       $unset: ["customerId", "customer"],
     },
   ];
-  const result = await dbPickUpRequest
-    .aggregate(pipeline)
-    .toArray();
+  const result = await dbPickUpRequest.aggregate(pipeline).toArray();
   res.send(result);
 };
 
@@ -94,21 +91,83 @@ const updatePickupDate = async (req, res) => {
   const result = await dbPickUpRequest.findOneAndUpdate(
     { _id: new ObjectId(id) },
     {
-      $set: others
+      $set: others,
     },
     {
-      returnDocument: "after"
-    }
+      returnDocument: "after",
+    },
   );
-  console.log(result)
+  console.log(result);
 
   res.send(result);
 };
 
 
 
+
+const updateActualWeight = async (req, res) => {
+  try {
+    const { requestId, items, finalCollectionFee } = req.body;
+
+    for (const item of items) {
+      await dbPickUpRequest.updateOne(
+        {
+          _id: new ObjectId(requestId),
+          request: "SCHEDULED",
+        },
+        {
+          $set: {
+            "items.$[elem].actualWeightKg": item.actualWeightKg,
+          },
+        },
+        {
+          arrayFilters: [
+            { "elem.categoryId": item.categoryId },
+          ],
+        }
+      );
+    }
+
+    const result = await dbPickUpRequest.findOneAndUpdate(
+      {
+        _id: new ObjectId(requestId),
+        request: "SCHEDULED",
+      },
+      {
+        $set: {
+          finalCollectionFee,
+          request: "COLLECTED",
+        },
+      },
+      {
+        returnDocument: "after",
+      }
+    );
+
+    if (!result) {
+      return res.status(404).send({
+        success: false,
+        message: "Request not found or already collected",
+      });
+    }
+
+    res.send({
+      success: true,
+      data: result,
+    });
+
+  } catch (error) {
+    res.status(500).send({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
 export default {
   getPickupRequest,
   getPickupRequestDetails,
-  updatePickupDate
+  updatePickupDate,
+  updateActualWeight,
 };

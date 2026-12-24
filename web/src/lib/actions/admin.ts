@@ -109,3 +109,27 @@ export const updatePickupDate = async (updateData: UpdatePickupDatePayload) => {
 
   return res.json();
 };
+type UpdateActualWeightPayload = {
+  requestId: string;
+  items: {
+    categoryId: string;
+    actualWeightKg: number;
+  }[];
+  finalCollectionFee: number;
+  request: string;
+};
+
+export const updateActualWeight = async (
+  updateData: UpdateActualWeightPayload,
+) => {
+  const api = `${BASE_URL}/api/operator/updateActualWeight/${updateData.requestId}`;
+  const res = await protectedMutation(api, "PATCH", updateData);
+
+  if (!res.ok) {
+    throw new Error("Failed to update actual weight");
+  }
+
+  return res.json();
+};
+
+

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import { CollectionRecordingProvider } from "@/components/dashboard/collection-recording-context";
 import { PickupDetailsCard } from "@/components/dashboard/pickup-details-card";
 import { PickupRequestNotFound } from "@/components/dashboard/pickup-request-not-found";
 import { RequestTimeline } from "@/components/dashboard/request-timeline";
@@ -15,6 +16,7 @@ type PickupRequestDetailsViewProps = {
   backLabel?: string;
   notFoundMessage: string;
   showCustomerName?: boolean;
+  enableCollectionRecording?: boolean;
   actions?: React.ReactNode;
 };
 
@@ -24,6 +26,7 @@ export function PickupRequestDetailsView({
   backLabel = "Back to requests",
   notFoundMessage,
   showCustomerName = false,
+  enableCollectionRecording = false,
   actions,
 }: PickupRequestDetailsViewProps) {
   if (!request?._id) {
@@ -33,7 +36,7 @@ export function PickupRequestDetailsView({
   }
 
 
-  return (
+  const content = (
     <div className="space-y-6">
       <div className="space-y-4">
         <Button
@@ -75,5 +78,11 @@ export function PickupRequestDetailsView({
         </div>
       ) : null}
     </div>
+  );
+
+  return enableCollectionRecording ? (
+    <CollectionRecordingProvider enabled>{content}</CollectionRecordingProvider>
+  ) : (
+    content
   );
 }

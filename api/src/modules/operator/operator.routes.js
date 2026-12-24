@@ -12,3 +12,4 @@ operatorRouter.get('/', (req, res)=>{
 operatorRouter.get("/pickup-request/:id", operatorController.getPickupRequest)
 operatorRouter.get("/pickup-request/:id/details", operatorController.getPickupRequestDetails)
 operatorRouter.patch("/pickup-date/:id", operatorController.updatePickupDate)
+operatorRouter.patch("/updateActualWeight/:id", operatorController.updateActualWeight)

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { useCollectionRecording } from "@/components/dashboard/collection-recording-context";
 import { DetailItem } from "@/components/dashboard/request-detail-item";
 import { StatusBadge } from "@/components/dashboard/request-status-badge";
 import { Button } from "@/components/ui/button";
@@ -17,9 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  getCollectionRowKey,
+  getFinalCollectionFee,
+} from "@/lib/collection-recording";
 import { formatCurrency, PICKUP_TIME_SLOTS } from "@/lib/request-pickup";
 import type { PickupRequestRecord } from "@/type/customer";
-import { updatePickupDate } from "@/lib/actions/admin";
+import { updateActualWeight, updatePickupDate } from "@/lib/actions/admin";
 
 type PickupRequestStatusCardProps = {
   request: PickupRequestRecord;
@@ -39,9 +44,54 @@ export function PickupRequestStatusCard({
   const [pickupDate, setPickupDate] = useState(toDateInputValue(request.pickupDate));
   const [timeSlot, setTimeSlot] = useState(request.timeSlot);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSavingWeight, setIsSavingWeight] = useState(false);
   const router = useRouter();
+  const recording = useCollectionRecording();
+  const isRecording = Boolean(recording?.isRecording);
 
   const canSchedule = request.request === "APPROVED";
+  const canRecordCollections = request.request === "SCHEDULED";
+
+  const finalCollectionFee = getFinalCollectionFee(
+    request.items,
+    recording?.actualWeights ?? {},
+  );
+
+  const canSaveWeight = request.items.every((item, index) => {
+    const rawValue =
+      recording?.actualWeights[getCollectionRowKey(item.categoryId, index)] ?? "";
+    const value = Number(rawValue);
+    return rawValue.trim() !== "" && Number.isFinite(value) && value >= 0;
+  });
+
+  const handleSaveWeight = async () => {
+    const payload = {
+      requestId: request._id,
+      items: request.items.map((item, index) => ({
+        categoryId: item.categoryId,
+        actualWeightKg: Number(
+          recording?.actualWeights[getCollectionRowKey(item.categoryId, index)] ?? 0,
+        ),
+      })),
+      finalCollectionFee,
+      request: "COLLECTED",
+    };
+
+    console.log("Record collections:", payload);
+
+    try {
+      setIsSavingWeight(true);
+      await updateActualWeight(payload);
+
+      toast.success("Collection recorded successfully");
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to record collection:", error);
+      toast.error("Failed to record collection");
+    } finally {
+      setIsSavingWeight(false);
+    }
+  };
 
   const handleScheduleUpdate = async () => {
     const payload = {
@@ -89,9 +139,11 @@ export function PickupRequestStatusCard({
           <DetailItem
             label="Final collection fee"
             value={
-              request.finalCollectionFee === null
-                ? "Not finalized"
-                : formatCurrency(request.finalCollectionFee)
+              isRecording
+                ? formatCurrency(finalCollectionFee)
+                : request.finalCollectionFee === null
+                  ? "Not finalized"
+                  : formatCurrency(request.finalCollectionFee)
             }
           />
           <div className="sm:col-span-2">
@@ -147,6 +199,41 @@ export function PickupRequestStatusCard({
             >
               {isSaving ? "Saving..." : "Save schedule"}
             </Button>
+          </div>
+        ) : null}
+
+        {canRecordCollections ? (
+          <div className="space-y-3 border-t pt-6">
+            {isRecording ? (
+              <>
+                <Button
+                  type="button"
+                  className="w-full"
+                  onClick={handleSaveWeight}
+                  disabled={!canSaveWeight || isSavingWeight}
+                >
+                  {isSavingWeight ? "Saving..." : "Save weight"}
+                </Button>
+                <Button
+                  type="button"
+                  className="w-full"
+                  variant="outline"
+                  disabled={isSavingWeight}
+                  onClick={() => recording?.cancelRecording()}
+                >
+                  Cancel
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="button"
+                className="w-full"
+                variant="outline"
+                onClick={() => recording?.startRecording(request.items)}
+              >
+                Record collections
+              </Button>
+            )}
           </div>
         ) : null}
       </CardContent>

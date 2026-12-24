@@ -14,6 +14,7 @@ const OperatorRequestDetailsPage = async ({
 
   try {
     const result = await getOpPickupRequestDetails(Id);
+    console.log(result)
     request = (Array.isArray(result) ? result[0] : result) as
       | OperatorPickupRequest
       | null
@@ -28,6 +29,7 @@ const OperatorRequestDetailsPage = async ({
       backHref="/operator/dashboard/requests"
       notFoundMessage="The assigned pickup request you are looking for does not exist."
       showCustomerName
+      enableCollectionRecording
       actions={request ? <PickupRequestStatusCard request={request} /> : null}
     />
   );
