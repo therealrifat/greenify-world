@@ -87,9 +87,28 @@ const getPickupRequestDetails = async (req, res) => {
   res.send(result);
 };
 
+const updatePickupDate = async (req, res) => {
+  const { id } = req.params;
+  const { requestId, ...others } = req.body;
+
+  const result = await dbPickUpRequest.findOneAndUpdate(
+    { _id: new ObjectId(id) },
+    {
+      $set: others
+    },
+    {
+      returnDocument: "after"
+    }
+  );
+  console.log(result)
+
+  res.send(result);
+};
+
 
 
 export default {
   getPickupRequest,
-  getPickupRequestDetails
+  getPickupRequestDetails,
+  updatePickupDate
 };

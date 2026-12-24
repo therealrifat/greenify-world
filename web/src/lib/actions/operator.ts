@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 
+
 export const createOperator = async (data: {
   name: string;
   email: string;
@@ -32,3 +33,4 @@ export const createOperator = async (data: {
 
   return result;
 };
+

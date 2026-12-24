@@ -2,7 +2,13 @@ import type { ServiceArea } from "@/lib/areas";
 import type { Category } from "@/lib/categories";
 import type { PickupInformation, PickupRequestPayload } from "@/type/customer";
 
-
+export const PICKUP_TIME_SLOTS = [
+  "08:00 AM - 10:00 AM",
+  "10:00 AM - 12:00 PM",
+  "12:00 PM - 02:00 PM",
+  "02:00 PM - 04:00 PM",
+  "04:00 PM - 06:00 PM",
+] as const;
 
 type Quantities = Record<string, string>;
 

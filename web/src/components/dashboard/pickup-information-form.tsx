@@ -13,15 +13,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { ServiceArea } from "@/lib/areas";
+import { PICKUP_TIME_SLOTS } from "@/lib/request-pickup";
 import type { PickupInformation } from "@/type/customer";
-
-const TIME_SLOTS = [
-  "08:00 AM - 10:00 AM",
-  "10:00 AM - 12:00 PM",
-  "12:00 PM - 02:00 PM",
-  "02:00 PM - 04:00 PM",
-  "04:00 PM - 06:00 PM",
-] as const;
 
 type PickupInformationFormProps = {
   value: PickupInformation;
@@ -116,7 +109,7 @@ export function PickupInformationForm({
                 <SelectValue placeholder="Select a time slot" />
               </SelectTrigger>
               <SelectContent>
-                {TIME_SLOTS.map((slot) => (
+                {PICKUP_TIME_SLOTS.map((slot) => (
                   <SelectItem key={slot} value={slot}>
                     {slot}
                   </SelectItem>
