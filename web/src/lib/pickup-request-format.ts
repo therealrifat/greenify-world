@@ -3,7 +3,7 @@ export const REQUEST_STATUS_FLOW = [
   "APPROVED",
   "SCHEDULED",
   "COLLECTED",
-  "PAYMENT_DUE",
+  "AWAITING_PAYMENT",
   "PAID",
   "COMPLETED",
 ] as const;

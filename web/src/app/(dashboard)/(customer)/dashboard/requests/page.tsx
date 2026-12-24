@@ -34,7 +34,7 @@ const REQUEST_STATUS_OPTIONS = [
   { value: "APPROVED", label: "Approved" },
   { value: "SCHEDULED", label: "Scheduled" },
   { value: "COLLECTED", label: "Collected" },
-  { value: "PAYMENT_DUE", label: "Payment due" },
+  { value: "AWAITING_PAYMENT", label: "Awaiting payment" },
   { value: "PAID", label: "Paid" },
   { value: "COMPLETED", label: "Completed" },
 ] as const;

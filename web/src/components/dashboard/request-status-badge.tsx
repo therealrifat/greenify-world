@@ -6,7 +6,7 @@ const REQUEST_STATUS_STYLES: Record<string, string> = {
   APPROVED: "border-indigo-200 bg-indigo-50 text-indigo-700",
   SCHEDULED: "border-amber-200 bg-amber-50 text-amber-700",
   COLLECTED: "border-violet-200 bg-violet-50 text-violet-700",
-  PAYMENT_DUE: "border-orange-200 bg-orange-50 text-orange-700",
+  AWAITING_PAYMENT: "border-orange-200 bg-orange-50 text-orange-700",
   PAID: "border-teal-200 bg-teal-50 text-teal-700",
   COMPLETED: "border-emerald-200 bg-emerald-50 text-emerald-700",
 };
