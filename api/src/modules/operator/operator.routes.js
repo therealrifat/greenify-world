@@ -10,3 +10,4 @@ operatorRouter.get('/', (req, res)=>{
 
 
 operatorRouter.get("/pickup-request/:id", operatorController.getPickupRequest)
+operatorRouter.get("/pickup-request/:id/details", operatorController.getPickupRequestDetails)

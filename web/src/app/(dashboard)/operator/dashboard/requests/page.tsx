@@ -1,9 +1,15 @@
 import { OperatorAssignedRequestsTable } from "@/components/dashboard/operator-assigned-requests-table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getOpPickupRequest } from "@/lib/api/operator";
 import { DEMO_OPERATOR_ASSIGNED_REQUESTS } from "@/lib/operator-requests";
+import { getLoggedInUserId } from "@/lib/user";
 
-const MyAssignedRequests = () => {
-  const requests = DEMO_OPERATOR_ASSIGNED_REQUESTS;
+const  MyAssignedRequests = async () => {
+  const userId = await getLoggedInUserId()
+  // const requests = DEMO_OPERATOR_ASSIGNED_REQUESTS;
+  const requests = await getOpPickupRequest(userId);
+  console.log(requests)
+
 
   return (
     <div className="space-y-6">

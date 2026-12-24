@@ -1,10 +1,95 @@
+import { ObjectId } from "mongodb";
+import { db } from "../../config/db.js";
+
+const dbPickUpRequest = db.collection("request-pickup");
+const dbUsers = db.collection("user");
+
+const getPickupRequest = async (req, res) => {
+  const { id } = req.params;
+  const pipeline = [
+    {
+      $match: {
+       "assignedOperator.operatorId": id,
+      },
+    },
+    {
+      $set: {
+        customerId: {
+          $toObjectId: "$customerId",
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "user",
+        localField: "customerId",
+        foreignField: "_id",
+        as: "customer",
+      },
+    },
+    {
+      $unwind: "$customer",
+    },
+    {
+      $set: {
+        customerName: "$customer.name",
+      },
+    },
+    {
+      $unset: ["customerId", "customer"],
+    },
+  ];
+  const result = await dbPickUpRequest
+    .aggregate(pipeline)
+    .toArray();
+  res.send(result);
+};
+
+const getPickupRequestDetails = async (req, res) => {
+  const { id } = req.params;
+
+  const pipeline = [
+    {
+      $match: {
+        _id: new ObjectId(id),
+      },
+    },
+    {
+      $set: {
+        customerId: {
+          $toObjectId: "$customerId",
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "user",
+        localField: "customerId",
+        foreignField: "_id",
+        as: "customer",
+      },
+    },
+    {
+      $unwind: "$customer",
+    },
+    {
+      $set: {
+        customerName: "$customer.name",
+      },
+    },
+    {
+      $unset: ["customerId", "customer"],
+    },
+  ];
+
+  const result = await dbPickUpRequest.aggregate(pipeline).toArray();
+
+  res.send(result);
+};
 
 
- const getPickupRequest = async (req,res)=>{
-     const { id } = req.params;
-    res.send({mess: "hello kamla"})
-}
 
 export default {
-    getPickupRequest
-}
+  getPickupRequest,
+  getPickupRequestDetails
+};
