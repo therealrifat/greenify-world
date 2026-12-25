@@ -24,7 +24,7 @@ import {
 } from "@/lib/collection-recording";
 import { formatCurrency, PICKUP_TIME_SLOTS } from "@/lib/request-pickup";
 import type { PickupRequestRecord } from "@/type/customer";
-import { updateActualWeight, updatePickupDate } from "@/lib/actions/admin";
+import { createInvoice, updateActualWeight, updatePickupDate } from "@/lib/actions/admin";
 
 type PickupRequestStatusCardProps = {
   request: PickupRequestRecord;
@@ -45,12 +45,14 @@ export function PickupRequestStatusCard({
   const [timeSlot, setTimeSlot] = useState(request.timeSlot);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingWeight, setIsSavingWeight] = useState(false);
+  const [isCreatingInvoice, setIsCreatingInvoice] = useState(false);
   const router = useRouter();
   const recording = useCollectionRecording();
   const isRecording = Boolean(recording?.isRecording);
 
   const canSchedule = request.request === "APPROVED";
   const canRecordCollections = request.request === "SCHEDULED";
+  const canCreateInvoice = request.request === "COLLECTED";
 
   const finalCollectionFee = getFinalCollectionFee(
     request.items,
@@ -90,6 +92,28 @@ export function PickupRequestStatusCard({
       toast.error("Failed to record collection");
     } finally {
       setIsSavingWeight(false);
+    }
+  };
+
+  const handleCreateInvoice = async () => {
+    const payload = {
+      requestId: request._id,
+      request: "AWAITING_PAYMENT",
+    };
+
+    console.log("Create invoice:", payload);
+
+    try {
+      setIsCreatingInvoice(true);
+      await createInvoice(payload);
+
+      toast.success("Invoice created successfully");
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to create invoice:", error);
+      toast.error("Failed to create invoice");
+    } finally {
+      setIsCreatingInvoice(false);
     }
   };
 
@@ -234,6 +258,19 @@ export function PickupRequestStatusCard({
                 Record collections
               </Button>
             )}
+          </div>
+        ) : null}
+
+        {canCreateInvoice ? (
+          <div className="border-t pt-6">
+            <Button
+              type="button"
+              className="w-full"
+              onClick={handleCreateInvoice}
+              disabled={isCreatingInvoice}
+            >
+              {isCreatingInvoice ? "Creating..." : "Create Invoice"}
+            </Button>
           </div>
         ) : null}
       </CardContent>

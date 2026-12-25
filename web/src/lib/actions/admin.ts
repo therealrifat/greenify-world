@@ -90,7 +90,12 @@ export const pickupRequestAppRej = async (
   return res.json();
 };
 
-//operator actions
+//operator actions-----------------------------------------------------------------------
+
+
+
+
+
 
 type UpdatePickupDatePayload = {
   requestId: string;
@@ -133,3 +138,14 @@ export const updateActualWeight = async (
 };
 
 
+
+export const createInvoice = async (data: {requestId: string,request:string})=>{
+   const api = `${BASE_URL}/api/operator/createInvoice/${data.requestId}`;
+  const res = await protectedMutation(api, "PATCH", data);
+
+  if (!res.ok) {
+    throw new Error("Failed to update requst: await_payment");
+  }
+
+  return res.json();
+}

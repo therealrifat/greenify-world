@@ -48,6 +48,7 @@ export function PickupRequestActionsCard({
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const router = useRouter();
+  const canManageRequest = request.request === "REQUESTED";
   const operatorOptions = operators.map((operator) => ({
     value: operator._id,
     label: operator.name,
@@ -140,87 +141,113 @@ export function PickupRequestActionsCard({
           />
           <div className="sm:col-span-2">
             <DetailItem
+              label="Assigned operator"
+              value={
+                request.assignedOperator ? (
+                  <div className="space-y-0.5">
+                    <p>{request.assignedOperator.name}</p>
+                    <p className="text-muted-foreground">
+                      {request.assignedOperator.phone}
+                    </p>
+                  </div>
+                ) : (
+                  "Not assigned"
+                )
+              }
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <DetailItem
               label="Collection notes"
               value={request.collectionNotes || "No collection notes"}
             />
           </div>
         </dl>
 
-        <div className="space-y-3">
-          <div className="space-y-2">
-            <Label htmlFor="assign-operator">Assign operator</Label>
-            <Select
-              items={operatorOptions}
-              value={selectedOperatorId || null}
-              onValueChange={(value) => setSelectedOperatorId(value ?? "")}
-            >
-              <SelectTrigger id="assign-operator" className="w-full">
-                <SelectValue placeholder="Select an operator" />
-              </SelectTrigger>
-              <SelectContent>
-                {operators.map((operator) => (
-                  <SelectItem key={operator._id} value={operator._id}>
-                    {operator.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleSaveOperator}
-            disabled={!selectedOperatorId}
-          >
-            Save
-          </Button>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Button type="button" onClick={() => void handleRequestStatus("approve")}>
-            Approve
-          </Button>
-
-          <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
-            <DialogTrigger
-              render={<Button type="button" variant="destructive" />}
-            >
-              Reject
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Reject pickup request</DialogTitle>
-                <DialogDescription>
-                  Provide a reason for rejecting this pickup request.
-                </DialogDescription>
-              </DialogHeader>
-
+        {canManageRequest ? (
+          <>
+            <div className="space-y-3">
               <div className="space-y-2">
-                <Label htmlFor="reject-reason">Reason</Label>
-                <Input
-                  id="reject-reason"
-                  placeholder="Enter rejection reason"
-                  value={rejectReason}
-                  onChange={(event) => setRejectReason(event.target.value)}
-                />
+                <Label htmlFor="assign-operator">Assign operator</Label>
+                <Select
+                  items={operatorOptions}
+                  value={selectedOperatorId || null}
+                  onValueChange={(value) => setSelectedOperatorId(value ?? "")}
+                >
+                  <SelectTrigger id="assign-operator" className="w-full">
+                    <SelectValue placeholder="Select an operator" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {operators.map((operator) => (
+                      <SelectItem key={operator._id} value={operator._id}>
+                        {operator.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
-              <DialogFooter>
-                <DialogClose render={<Button type="button" variant="outline" />}>
-                  Cancel
-                </DialogClose>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  onClick={() => void handleRequestStatus("reject")}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleSaveOperator}
+                disabled={!selectedOperatorId}
+              >
+                Save
+              </Button>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                onClick={() => void handleRequestStatus("approve")}
+              >
+                Approve
+              </Button>
+
+              <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
+                <DialogTrigger
+                  render={<Button type="button" variant="destructive" />}
                 >
-                  Reject request
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
+                  Reject
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Reject pickup request</DialogTitle>
+                    <DialogDescription>
+                      Provide a reason for rejecting this pickup request.
+                    </DialogDescription>
+                  </DialogHeader>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="reject-reason">Reason</Label>
+                    <Input
+                      id="reject-reason"
+                      placeholder="Enter rejection reason"
+                      value={rejectReason}
+                      onChange={(event) => setRejectReason(event.target.value)}
+                    />
+                  </div>
+
+                  <DialogFooter>
+                    <DialogClose
+                      render={<Button type="button" variant="outline" />}
+                    >
+                      Cancel
+                    </DialogClose>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      onClick={() => void handleRequestStatus("reject")}
+                    >
+                      Reject request
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </>
+        ) : null}
       </CardContent>
     </Card>
   );

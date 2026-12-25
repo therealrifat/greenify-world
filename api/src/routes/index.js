@@ -13,7 +13,6 @@ router.get('/' , (req, res)=>{
 })
 
 router.use("/customer", custormerRouter)
-
 router.use("/admin", adminRouter)
 router.use("/operator", operatorRouter)
 

@@ -165,9 +165,21 @@ const updateActualWeight = async (req, res) => {
 };
 
 
+const createInvoice = async (req, res)=>{
+  const {requestId, ...request} = req.body
+
+
+  const result = await dbPickUpRequest.updateOne({ _id: new ObjectId(requestId) },
+    {
+      $set: request,
+    },)
+    res.send(result)
+}
+
 export default {
   getPickupRequest,
   getPickupRequestDetails,
   updatePickupDate,
   updateActualWeight,
+  createInvoice
 };
