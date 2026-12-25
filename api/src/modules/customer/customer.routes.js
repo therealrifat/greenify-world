@@ -14,3 +14,9 @@ import customerController from "./customer.controller.js";
  custormerRouter.post('/request-pickup', customerController.addRequestPickup)
  custormerRouter.get("/active-categories", customerController.activeCategories)
  custormerRouter.get("/active-areas", customerController.activeAreas)
+
+
+
+//  payment update page 
+ custormerRouter.patch("/request/payment/:id", customerController.paymentRequest)
+

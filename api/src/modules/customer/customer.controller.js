@@ -38,14 +38,27 @@ const activeCategories = async (req, res) => {
 };
 const activeAreas = async (req, res) => {
   const query = { status: "active" };
-
   const result = await dbServiceAreas.find(query).toArray();
   res.send(result);
 };
+
+const paymentRequest = async (req, res) => {
+  const { requestId, request, payment } = req.body;
+  const result = await requestPickup.updateOne(
+    {_id: new ObjectId(requestId)},
+    {
+      $set: {request,payment},
+    }
+
+  )
+  res.send(result);
+};
+
 export default {
   addRequestPickup,
   getRequestPickup,
   getRequestPickupDetails,
   activeCategories,
   activeAreas,
+  paymentRequest,
 };

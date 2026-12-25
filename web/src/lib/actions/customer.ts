@@ -13,3 +13,13 @@ export const addRequestPickup = async (data: PickupRequestPayload) => {
 
   return res.json();
 };
+export const paymentRequest = async (data) => {
+  const api = `${BASE_URL}/api/customer/request/payment/${data.requestId}`;
+  const res = await protectedMutation(api, "PATCH", data);
+
+  if (!res.ok) {
+    throw new Error("Payment Failed");
+  }
+
+  return res.json();
+};

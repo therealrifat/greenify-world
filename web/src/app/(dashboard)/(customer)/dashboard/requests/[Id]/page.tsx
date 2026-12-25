@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Plus } from "lucide-react";
 
 import { StatusBadge } from "@/components/dashboard/request-status-badge";
+import { CustomerRequestPaymentDialog } from "@/components/dashboard/customer-request-payment-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -286,7 +287,7 @@ function ActionsCard({ request }: { request: PickupRequestRecord }) {
       <CardHeader className="border-b">
         <CardTitle>Actions</CardTitle>
       </CardHeader>
-      <CardContent className="pt-6">
+      <CardContent className="space-y-6 pt-6">
         <dl className="grid gap-6 sm:grid-cols-2">
           <DetailItem
             label="Collection status"
@@ -315,6 +316,12 @@ function ActionsCard({ request }: { request: PickupRequestRecord }) {
             />
           </div>
         </dl>
+
+        {request.request === "AWAITING_PAYMENT" ? (
+          <div className="border-t pt-6">
+            <CustomerRequestPaymentDialog request={request} />
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   );
