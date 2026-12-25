@@ -71,4 +71,25 @@ export type OperatorPickupRequest = PickupRequestRecord & {
   customerName: string;
 };
 
+export type RecyclingItem = {
+  categoryId: string;
+  name: string;
+  actualWeightKg: number;
+};
+
+export type RecyclingRecord = {
+  _id: string;
+  customerName: string;
+  items: RecyclingItem[];
+  actualTotalWeight: number;
+};
+
+export type RecyclingCenterOption = {
+  value: string;
+  label: string;
+  status: "active" | "inactive";
+};
+
+export type RecyclingProcessingStatus = "PENDING" | "PROCESSED";
+
 

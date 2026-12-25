@@ -13,7 +13,13 @@ export const addRequestPickup = async (data: PickupRequestPayload) => {
 
   return res.json();
 };
-export const paymentRequest = async (data) => {
+type PaymentRequestPayload = {
+  requestId: string;
+  request: string;
+  payment: string;
+};
+
+export const paymentRequest = async (data: PaymentRequestPayload) => {
   const api = `${BASE_URL}/api/customer/request/payment/${data.requestId}`;
   const res = await protectedMutation(api, "PATCH", data);
 
