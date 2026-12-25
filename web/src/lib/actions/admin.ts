@@ -149,3 +149,27 @@ export const createInvoice = async (data: {requestId: string,request:string})=>{
 
   return res.json();
 }
+type PostRecycleRecordPayload = {
+  _id: string;
+  loggedUserId: string;
+  totalRecycleWeight: number;
+  totalNonRecycleWeight: number;
+  recyclingCenter: string | null;
+  recyclingNote: string;
+  processingStatus: "PENDING" | "PROCESSED";
+  request: string;
+};
+
+export const postRecycleRecord = async (data: PostRecycleRecordPayload) => {
+  const api = `${BASE_URL}/api/operator/recycle-record/${data.loggedUserId}`;
+  const res = await protectedMutation(api, "POST", data);
+
+  if (!res.ok) {
+    throw new Error("Failed to save recycling record");
+  }
+
+  return res.json();
+};
+
+
+

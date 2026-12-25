@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import { db } from "../../config/db.js";
 
 const dbPickUpRequest = db.collection("request-pickup");
+const dbRecycleRecords = db.collection("recycleRecords");
 
 const getPickupRequest = async (req, res) => {
   const { id } = req.params;
@@ -235,11 +236,78 @@ const recycleRecord = async (req, res) => {
   res.send(result);
 };
 
+
+const recycleRecordPost = async (req, res) => {
+
+  
+  
+  try {
+    const operatorId = req.params.id;
+    const {
+      _id: requestId,
+      loggedUserId,
+      totalRecycleWeight,
+      totalNonRecycleWeight,
+      recyclingCenter,
+      recyclingNote,
+      processingStatus,
+      request,
+    } = req.body;
+
+    if (!ObjectId.isValid(requestId)) {
+      return res.status(400).send({ success: false, message: "Invalid request id" });
+    }
+
+    if (!["PENDING", "PROCESSED"].includes(processingStatus)) {
+      return res.status(400).send({ success: false, message: "Invalid processing status" });
+    }
+
+    const id = new ObjectId(requestId);
+    const requestUpdated = processingStatus === "PROCESSED";
+
+    if (requestUpdated) {
+      const updatedRequest = await dbPickUpRequest.findOneAndUpdate(
+        { _id: id },
+        { $set: { request: "COMPLETED" } },
+        { returnDocument: "after" },
+      );
+
+      if (!updatedRequest) {
+        return res.status(404).send({
+          success: false,
+          message: "Pickup request not found",
+        });
+      }
+    }
+
+    const recycleResult = await dbRecycleRecords.updateOne(
+      { _id: id },
+      {
+        $set: {
+          loggedUserId: loggedUserId || operatorId,
+          totalRecycleWeight,
+          totalNonRecycleWeight,
+          recyclingCenter: recyclingCenter ?? null,
+          recyclingNote: recyclingNote ?? "",
+          processingStatus,
+          request,
+        },
+      },
+      { upsert: true },
+    );
+
+    res.send({ success: true, recycleResult, requestUpdated });
+  } catch (error) {
+    res.status(500).send({ success: false, message: error.message });
+  }
+};
+
 export default {
   getPickupRequest,
   getPickupRequestDetails,
   updatePickupDate,
   updateActualWeight,
   createInvoice,
-  recycleRecord
+  recycleRecord,
+  recycleRecordPost
 };

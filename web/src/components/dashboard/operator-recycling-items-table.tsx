@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import {
   NonRecyclableWeightDisplay,
@@ -32,6 +34,7 @@ import type {
   RecyclingProcessingStatus,
   RecyclingRecord,
 } from "@/type/customer";
+import { postRecycleRecord } from "@/lib/actions/admin";
 
 type OperatorRecyclingItemsTableProps = {
   record: RecyclingRecord;
@@ -54,6 +57,8 @@ export function OperatorRecyclingItemsTable({
   >({});
   const { data: session } = authClient.useSession();
   const loggedUserId = session?.user?.id ?? "";
+  const [isSaving, setIsSaving] = useState(false);
+  const router = useRouter();
 
   const rows = record.items.map((item, index) => {
     const key = getRecyclingProcessingKey(record._id, index);
@@ -86,7 +91,7 @@ export function OperatorRecyclingItemsTable({
     0,
   );
 
-  const handleSaveRecyclingRecord = () => {
+  const handleSaveRecyclingRecord = async () => {
     const payload = {
       _id: record._id,
       loggedUserId,
@@ -99,6 +104,19 @@ export function OperatorRecyclingItemsTable({
     };
 
     console.log("Save recycling record:", payload);
+
+    try {
+      setIsSaving(true);
+      await postRecycleRecord(payload);
+
+      toast.success("Recycling record saved successfully");
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to save recycling record:", error);
+      toast.error("Failed to save recycling record");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -193,8 +211,12 @@ export function OperatorRecyclingItemsTable({
           }
         />
         <div className="flex items-end justify-end">
-          <Button type="button" onClick={handleSaveRecyclingRecord}>
-            Save Recycling Record
+          <Button
+            type="button"
+            onClick={handleSaveRecyclingRecord}
+            disabled={isSaving}
+          >
+            {isSaving ? "Saving..." : "Save Recycling Record"}
           </Button>
         </div>
       </div>
