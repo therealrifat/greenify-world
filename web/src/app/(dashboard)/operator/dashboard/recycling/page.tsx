@@ -1,7 +1,14 @@
 import { OperatorRecyclingPanel } from "@/components/dashboard/operator-recycling-panel";
-import { DEMO_RECYCLING_CENTERS, DEMO_RECYCLING_RECORDS } from "./demo-data";
+import { getRecycleRequest } from "@/lib/api/operator";
+import { getLoggedInUserId } from "@/lib/user";
+import { DEMO_RECYCLING_CENTERS } from "./demo-data";
 
-const RecyclingPage = () => {
+const RecyclingPage = async () => {
+  const loggedUserId = await getLoggedInUserId();
+  const recycleRecord = loggedUserId
+    ? await getRecycleRequest(loggedUserId)
+    : [];
+
   return (
     <div className="space-y-6">
       <div className="space-y-1">
@@ -12,7 +19,7 @@ const RecyclingPage = () => {
       </div>
 
       <OperatorRecyclingPanel
-        records={DEMO_RECYCLING_RECORDS}
+        records={recycleRecord}
         centers={DEMO_RECYCLING_CENTERS}
       />
     </div>

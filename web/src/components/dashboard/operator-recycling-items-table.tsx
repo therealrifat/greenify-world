@@ -10,6 +10,7 @@ import {
   RecyclingCenterSelect,
 } from "@/components/dashboard/recycling-processing-fields";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 import {
   Table,
   TableBody,
@@ -51,6 +52,8 @@ export function OperatorRecyclingItemsTable({
   const [processingStatusByRecord, setProcessingStatusByRecord] = useState<
     Record<string, RecyclingProcessingStatus>
   >({});
+  const { data: session } = authClient.useSession();
+  const loggedUserId = session?.user?.id ?? "";
 
   const rows = record.items.map((item, index) => {
     const key = getRecyclingProcessingKey(record._id, index);
@@ -86,6 +89,7 @@ export function OperatorRecyclingItemsTable({
   const handleSaveRecyclingRecord = () => {
     const payload = {
       _id: record._id,
+      loggedUserId,
       totalRecycleWeight: totalRecyclable,
       totalNonRecycleWeight: totalNonRecyclable,
       recyclingCenter: centerByRecord[record._id] ?? null,

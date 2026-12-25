@@ -1,4 +1,4 @@
-import type { OperatorPickupRequest } from "@/type/customer";
+import type { OperatorPickupRequest, RecyclingRecord } from "@/type/customer";
 import { authFetch } from "../core/session-server";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -18,3 +18,13 @@ export const getOpPickupRequestDetails = async (
 };
 
 
+
+
+export const getRecycleRequest = async (
+  opId: string,
+): Promise<RecyclingRecord[]> => {
+  const api = `${BASE_URL}/api/operator/recycle-record/${opId}`;
+  const res = await authFetch(api);
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
+};
