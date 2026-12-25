@@ -176,10 +176,70 @@ const createInvoice = async (req, res)=>{
     res.send(result)
 }
 
+const recycleRecord = async (req, res) => {
+  const { id } = req.params;
+
+  const pipeline = [
+    {
+      $match: {
+        "assignedOperator.operatorId": id,
+        payment: "PAID",
+      },
+    },
+    {
+      $set: {
+        customerId: {
+          $toObjectId: "$customerId",
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "user",
+        localField: "customerId",
+        foreignField: "_id",
+        as: "customer",
+      },
+    },
+    {
+      $project: {
+        _id: 1,
+        customerName: {
+          $ifNull: [
+            { $arrayElemAt: ["$customer.name", 0] },
+            "Unknown customer",
+          ],
+        },
+        actualTotalWeight: {
+          $sum: "$items.actualWeightKg",
+        },
+        items: {
+          $map: {
+            input: "$items",
+            as: "item",
+            in: {
+              categoryId: "$$item.categoryId",
+              name: "$$item.name",
+              actualWeightKg: {
+                $ifNull: ["$$item.actualWeightKg", 0],
+              },
+            },
+          },
+        },
+      },
+    },
+  ];
+
+  const result = await dbPickUpRequest.aggregate(pipeline).toArray();
+
+  res.send(result);
+};
+
 export default {
   getPickupRequest,
   getPickupRequestDetails,
   updatePickupDate,
   updateActualWeight,
-  createInvoice
+  createInvoice,
+  recycleRecord
 };

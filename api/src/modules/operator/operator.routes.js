@@ -14,4 +14,4 @@ operatorRouter.get("/pickup-request/:id/details", operatorController.getPickupRe
 operatorRouter.patch("/pickup-date/:id", operatorController.updatePickupDate)
 operatorRouter.patch("/updateActualWeight/:id", operatorController.updateActualWeight)
 operatorRouter.patch("/createInvoice/:id", operatorController.createInvoice)
-operatorRouter.get("/recycle/:id", operatorController.createInvoice)
+operatorRouter.get("/recycle-record/:id", operatorController.recycleRecord)
