@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/dialog";
 import { formatCurrency } from "@/lib/request-pickup";
 import type { PickupRequestRecord } from "@/type/customer";
-import { paynow } from "@/lib/api/customer";
+
+import { payNowRequest } from "@/lib/actions/payment";
 
 type CustomerRequestPaymentDialogProps = {
   request: PickupRequestRecord;
@@ -56,7 +57,7 @@ export function CustomerRequestPaymentDialog({
 
     try {
       setIsPaying(true);
-      const res = await paynow();
+      const res = await payNowRequest(payload);
       console.log(res);
 
       const payLink = getPaymentUrl(res);
