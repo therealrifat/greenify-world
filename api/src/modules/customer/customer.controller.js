@@ -61,7 +61,7 @@ const payNow = async(req, res)=>{
     const data = {
         total_amount: 1000,
         currency: 'BDT',
-        tran_id: "TRNX100330", // unique per init
+        tran_id: "TRNX1003304", // unique per init
         success_url: 'http://localhost:3000/pay/success',
         fail_url: 'http://localhost:3000/pay/failure',
         cancel_url: 'http://localhost:3000/pay/cancel',
