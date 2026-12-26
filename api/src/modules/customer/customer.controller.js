@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { db } from "./../../config/db.js";
 import SSLCommerzPayment from "sslcommerz-lts"
+const dbUsers = db.collection("user");
 const requestPickup = db.collection("request-pickup");
 const dbCatagory = db.collection("categories");
 const dbServiceAreas = db.collection("services-area");
@@ -102,7 +103,18 @@ const payNow = async(req, res)=>{
     });
 }
 
-
+const myProfile= async (req, res)=>{
+  const {id} = req.params
+  const result = await dbUsers.findOne({_id: new ObjectId(id)})
+  res.send(result)
+}
+const updateProfile= async (req, res)=>{
+  const {id} = req.params
+  const {_id,...data} = req.body
+  console.log(id, data)
+  const result = await dbUsers.updateOne({_id: new ObjectId(id)},{ $set: data })
+  res.send(result)
+}
 
 export default {
   addRequestPickup,
@@ -111,5 +123,7 @@ export default {
   activeCategories,
   activeAreas,
   paymentRequest,
-  payNow
+  payNow,
+  myProfile,
+  updateProfile
 };

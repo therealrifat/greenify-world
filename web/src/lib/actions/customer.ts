@@ -29,3 +29,16 @@ export const paymentRequest = async (data: PaymentRequestPayload) => {
 
   return res.json();
 };
+export const profileUpdate = async (
+  userId: string,
+  data: { name: string; phone: string },
+) => {
+  const api = `${BASE_URL}/api/customer/profile/${userId}`;
+  const res = await protectedMutation(api, "PATCH", data);
+
+  if (!res.ok) {
+    throw new Error("user update Failed");
+  }
+
+  return res.json();
+};

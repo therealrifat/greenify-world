@@ -38,4 +38,9 @@ export const paynow = async () =>{
   const res = await authFetch(api)
   return res.json()
 }
+export const profileInfo = async (userId:string) =>{
+  const api = `${BASE_URL}/api/customer/profile/${userId}`
+  const res = await authFetch(api)
+  return res.json()
+}
 

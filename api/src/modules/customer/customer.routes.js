@@ -23,4 +23,7 @@ import customerController from "./customer.controller.js";
 
 
  custormerRouter.get("/pay-now",customerController.payNow )
+ custormerRouter.get("/profile/:id",customerController.myProfile )
+ custormerRouter.patch("/profile/:id",customerController.updateProfile )
+
 
