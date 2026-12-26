@@ -33,3 +33,9 @@ export const activeAreas = async (): Promise<ServiceArea[]> =>{
   const res = await authFetch(api)
   return res.json()
 }
+export const paynow = async () =>{
+  const api = `${BASE_URL}/api/customer/pay-now/`
+  const res = await authFetch(api)
+  return res.json()
+}
+

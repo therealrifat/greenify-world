@@ -15,29 +15,62 @@ import {
 } from "@/components/ui/dialog";
 import { formatCurrency } from "@/lib/request-pickup";
 import type { PickupRequestRecord } from "@/type/customer";
-import { paymentRequest } from "@/lib/actions/customer";
+import { paynow } from "@/lib/api/customer";
 
 type CustomerRequestPaymentDialogProps = {
   request: PickupRequestRecord;
 };
 
+function getPaymentUrl(response: unknown) {
+  if (typeof response === "string") return response;
+  if (!response || typeof response !== "object") return null;
+
+  const data = response as Record<string, unknown>;
+  const nested = (data.data as Record<string, unknown> | undefined) ?? undefined;
+
+  const url =
+    data.url ??
+    data.paymentUrl ??
+    data.GatewayPageURL ??
+    data.gatewayUrl ??
+    nested?.url ??
+    nested?.paymentUrl ??
+    nested?.GatewayPageURL ??
+    nested?.gatewayUrl;
+
+  return typeof url === "string" && url ? url : null;
+}
+
 export function CustomerRequestPaymentDialog({
   request,
 }: CustomerRequestPaymentDialogProps) {
   const [open, setOpen] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
 
-  const  handlePayNow = async() => {
+  const handlePayNow = async () => {
     const payload = {
       requestId: request._id,
-      request: "PAID",
-      payment: "PAID",
-      
     };
 
     console.log("Pay now:", payload);
-    const res = await paymentRequest(payload)
-    console.log(res)
-    setOpen(false);
+
+    try {
+      setIsPaying(true);
+      const res = await paynow();
+      console.log(res);
+
+      const payLink = getPaymentUrl(res);
+      if (!payLink) {
+        console.error("Payment link not found in response:", res);
+        return;
+      }
+
+      window.location.assign(payLink);
+    } catch (error) {
+      console.error("Failed to start payment:", error);
+    } finally {
+      setIsPaying(false);
+    }
   };
 
   return (
@@ -74,8 +107,8 @@ export function CustomerRequestPaymentDialog({
           <DialogClose render={<Button type="button" variant="outline" />}>
             Cancel
           </DialogClose>
-          <Button type="button" onClick={handlePayNow}>
-            Pay now
+          <Button type="button" onClick={handlePayNow} disabled={isPaying}>
+            {isPaying ? "Redirecting..." : "Pay now"}
           </Button>
         </DialogFooter>
       </DialogContent>
