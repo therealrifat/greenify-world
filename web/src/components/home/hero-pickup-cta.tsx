@@ -8,10 +8,14 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
 type HeroPickupCtaProps = {
+  label?: string;
   className?: string;
 };
 
-export function HeroPickupCta({ className }: HeroPickupCtaProps) {
+export function HeroPickupCta({
+  label = "Request Waste Pickup",
+  className,
+}: HeroPickupCtaProps) {
   const { data: session, isPending } = authClient.useSession();
   const href = session?.user ? "/dashboard/request-pickup" : "/login";
 
@@ -22,7 +26,7 @@ export function HeroPickupCta({ className }: HeroPickupCtaProps) {
       aria-disabled={isPending}
       render={<Link href={href} />}
     >
-      Request Waste Pickup
+      {label}
       <ArrowRight />
     </Button>
   );

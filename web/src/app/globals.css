@@ -177,9 +177,102 @@
   mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
 }
 
+@keyframes step-arrow-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes step-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes step-drive {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes step-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes recycle-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes flow-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.animate-step-arrow {
+  animation: step-arrow-nudge 2s ease-in-out infinite;
+}
+
+.animate-step-bob {
+  animation: step-bob 3s ease-in-out infinite;
+}
+
+.animate-step-drive {
+  animation: step-drive 2.6s ease-in-out infinite;
+}
+
+.animate-step-pop {
+  transform-box: view-box;
+  transform-origin: 80px 54px;
+  animation: step-pop 2.8s ease-in-out infinite;
+}
+
+.animate-recycle-rotate {
+  transform-box: view-box;
+  transform-origin: 80px 54px;
+  animation: recycle-rotate 14s linear infinite;
+}
+
+.animate-flow-shimmer {
+  background-size: 200% 100%;
+  animation: flow-shimmer 3.5s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
-  .animate-pulse-glow {
+  .animate-pulse-glow,
+  .animate-step-arrow,
+  .animate-step-bob,
+  .animate-step-drive,
+  .animate-step-pop,
+  .animate-recycle-rotate,
+  .animate-flow-shimmer {
     animation: none;
   }
 }

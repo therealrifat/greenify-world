@@ -1,5 +1,7 @@
 import { CalendarCheck2, Leaf, Recycle } from "lucide-react";
 
+import { HowItWorksSection } from "@/components/home/how-it-works-section";
+import { COLLECTION_PROCESS_STEPS } from "@/components/home/how-it-works-content";
 import { SiteHero } from "@/components/home/site-hero";
 import { WasteCategoryCarousel } from "@/components/home/waste-category-carousel";
 import { WhyChooseUsSection } from "@/components/home/why-choose-us-section";
@@ -32,6 +34,7 @@ export default function Home() {
       />
       <WasteCategoryCarousel categories={DEMO_ACTIVE_CATEGORIES} />
       <WhyChooseUsSection benefits={WHY_CHOOSE_US_BENEFITS} />
+      <HowItWorksSection steps={COLLECTION_PROCESS_STEPS} />
     </main>
   );
 }
