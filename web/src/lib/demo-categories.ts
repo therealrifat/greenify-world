@@ -8,6 +8,12 @@ export const DEMO_ACTIVE_CATEGORIES: Category[] = [
     pricePerKg: 18,
     imageUrl: "https://placehold.co/400x300/16a34a/ffffff?text=Plastic",
     status: "active",
+    acceptedExamples: [
+      "PET water and soda bottles",
+      "Food containers and tubs",
+      "Milk and detergent jugs",
+      "Clean plastic packaging and wraps",
+    ],
   },
   {
     _id: "6b294ec8114d0cc75367fca4",
@@ -16,6 +22,12 @@ export const DEMO_ACTIVE_CATEGORIES: Category[] = [
     pricePerKg: 12,
     imageUrl: "https://placehold.co/400x300/ca8a04/ffffff?text=Paper",
     status: "active",
+    acceptedExamples: [
+      "Newspapers and magazines",
+      "Corrugated cardboard boxes",
+      "Office and notebook paper",
+      "Paper bags and cartons",
+    ],
   },
   {
     _id: "6b294ec8114d0cc75367fca5",
@@ -24,6 +36,12 @@ export const DEMO_ACTIVE_CATEGORIES: Category[] = [
     pricePerKg: 15,
     imageUrl: "https://placehold.co/400x300/0d9488/ffffff?text=Glass",
     status: "active",
+    acceptedExamples: [
+      "Beverage and sauce bottles",
+      "Food and preserve jars",
+      "Clean glass containers",
+      "Broken glass wrapped safely",
+    ],
   },
   {
     _id: "6b294ec8114d0cc75367fca6",
@@ -32,6 +50,12 @@ export const DEMO_ACTIVE_CATEGORIES: Category[] = [
     pricePerKg: 45,
     imageUrl: "https://placehold.co/400x300/2563eb/ffffff?text=Metal",
     status: "active",
+    acceptedExamples: [
+      "Aluminium drink cans",
+      "Steel food tins",
+      "Metal lids and foil",
+      "Clean scrap metal pieces",
+    ],
   },
   {
     _id: "6b294ec8114d0cc75367fca7",
@@ -40,6 +64,12 @@ export const DEMO_ACTIVE_CATEGORIES: Category[] = [
     pricePerKg: 10,
     imageUrl: "https://placehold.co/400x300/65a30d/ffffff?text=Organic",
     status: "active",
+    acceptedExamples: [
+      "Fruit and vegetable peels",
+      "Leftover food scraps",
+      "Garden trimmings and leaves",
+      "Coffee grounds and eggshells",
+    ],
   },
   {
     _id: "6b294ec8114d0cc75367fca8",
@@ -48,5 +78,11 @@ export const DEMO_ACTIVE_CATEGORIES: Category[] = [
     pricePerKg: 60,
     imageUrl: "https://placehold.co/400x300/7c3aed/ffffff?text=Electronics",
     status: "active",
+    acceptedExamples: [
+      "Old mobile phones and chargers",
+      "Power cables and adapters",
+      "Small appliances and circuit boards",
+      "Batteries packed separately",
+    ],
   },
 ];

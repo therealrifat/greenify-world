@@ -16,7 +16,7 @@ import { SiteHero } from "@/components/home/site-hero";
 import { WasteCategoryCarousel } from "@/components/home/waste-category-carousel";
 import { WhyChooseUsSection } from "@/components/home/why-choose-us-section";
 import { WHY_CHOOSE_US_BENEFITS } from "@/components/home/why-choose-us-content";
-import { DEMO_ACTIVE_CATEGORIES } from "./demo-categories";
+import { DEMO_ACTIVE_CATEGORIES } from "@/lib/demo-categories";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1600&q=80";

@@ -7,5 +7,6 @@ export type Category = {
   pricePerKg: number;
   imageUrl: string;
   status: CategoryStatus;
+  acceptedExamples?: string[];
 };
 
