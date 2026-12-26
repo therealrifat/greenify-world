@@ -2,7 +2,7 @@ import { protectedMutation } from "../core/session-server"
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL
 
 
-export const payNowRequest = async (data) => {
+export const payNowRequest = async (data: {requestId: string}) => {
    const api = `${BASE_URL}/api/customer/pay-now/`
   const res = await protectedMutation(api, "POST", data);
 
