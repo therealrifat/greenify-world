@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <div className="flex-1">{children}</div>
-        <Footer />
+     
         <Toaster />
       </body>
     </html>
