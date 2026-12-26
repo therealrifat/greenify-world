@@ -17,11 +17,13 @@ import { WasteCategoryCarousel } from "@/components/home/waste-category-carousel
 import { WhyChooseUsSection } from "@/components/home/why-choose-us-section";
 import { WHY_CHOOSE_US_BENEFITS } from "@/components/home/why-choose-us-content";
 import { DEMO_ACTIVE_CATEGORIES } from "@/lib/demo-categories";
+import { publicActiveCategory } from "@/lib/api/public";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1600&q=80";
 
-export default function Home() {
+export default  async function Home() {
+   const activeCategories = await publicActiveCategory()
   return (
     <main>
       <SiteHero
@@ -42,7 +44,7 @@ export default function Home() {
         ]}
         footnote="Simple to request. Easy to track. Better for the planet."
       />
-      <WasteCategoryCarousel categories={DEMO_ACTIVE_CATEGORIES} />
+      <WasteCategoryCarousel categories={activeCategories} />
       <WhyChooseUsSection benefits={WHY_CHOOSE_US_BENEFITS} />
       <HowItWorksSection steps={COLLECTION_PROCESS_STEPS} />
       <RecyclingAwarenessSection

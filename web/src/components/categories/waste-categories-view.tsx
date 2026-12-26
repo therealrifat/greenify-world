@@ -8,7 +8,10 @@ import { cn } from "cn";
 import { HeroPickupCta } from "@/components/home/hero-pickup-cta";
 import { CategoryCollectionCard } from "@/components/categories/category-collection-card";
 import { CategoryCollectionDetailsDialog } from "@/components/categories/category-collection-details-dialog";
-import type { CollectionCategory } from "@/components/categories/collection-category";
+import {
+  categoryAnchorId,
+  type CollectionCategory,
+} from "@/components/categories/collection-category";
 import { authClient } from "@/lib/auth-client";
 
 type WasteCategoriesViewProps = {
@@ -93,7 +96,8 @@ export function WasteCategoriesView({
                 variants={reduceMotion ? undefined : CARD_VARIANTS}
                 whileHover={reduceMotion ? undefined : { y: -6 }}
                 transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                className="h-full"
+                id={categoryAnchorId(category.name)}
+                className="h-full scroll-mt-24"
               >
                 <CategoryCollectionCard
                   category={category}

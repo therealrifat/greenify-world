@@ -7,7 +7,7 @@ import { DEMO_ACTIVE_CATEGORIES } from "@/lib/demo-categories";
 export default async function ServicesPage() {
 
   const activeCategories = await publicActiveCategory()
-  console.log(activeCategories)
+  // console.log(activeCategories)
   
   return (
     <main>

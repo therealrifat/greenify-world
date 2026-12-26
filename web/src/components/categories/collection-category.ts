@@ -16,3 +16,10 @@ export function formatCollectionRate(
 
   return `৳ ${pricePerKg} / kg`;
 }
+
+export function categoryAnchorId(name: string) {
+  return `category-${name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")}`;
+}
