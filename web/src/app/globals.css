@@ -140,3 +140,46 @@
     @apply font-sans;
   }
 }
+
+@keyframes benefit-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -14px, 0) scale(1.06);
+  }
+}
+
+@keyframes benefit-pulse-glow {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.animate-float-slow {
+  animation: benefit-float-slow 9s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: benefit-pulse-glow 6s ease-in-out infinite;
+}
+
+.benefit-section-grid {
+  background-image: radial-gradient(rgba(16, 185, 129, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-pulse-glow {
+    animation: none;
+  }
+}
