@@ -44,3 +44,10 @@ export const profileInfo = async (userId:string) =>{
   return res.json()
 }
 
+
+
+// export const publicActiveCategory = async()=>{
+//   const api = `${BASE_URL}/api/public/active/category`
+//   const res = await authFetch(api)
+//   return res.json()
+// }
