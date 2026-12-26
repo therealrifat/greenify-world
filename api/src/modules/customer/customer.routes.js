@@ -24,6 +24,8 @@ import customerController from "./customer.controller.js";
 
  custormerRouter.post("/pay-now",customerController.payNow )
  custormerRouter.post("/success",customerController.success )
+ custormerRouter.post("/fail",customerController.fail )
+ custormerRouter.post("/cancel",customerController.cancel )
  custormerRouter.get("/profile/:id",customerController.myProfile )
  custormerRouter.patch("/profile/:id",customerController.updateProfile )
 
