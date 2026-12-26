@@ -1,7 +1,17 @@
 import { CalendarCheck2, Leaf, Recycle } from "lucide-react";
 
+import { FaqSection } from "@/components/home/faq-section";
+import { FAQ_ITEMS } from "@/components/home/faq-content";
 import { HowItWorksSection } from "@/components/home/how-it-works-section";
+import { ImpactSection } from "@/components/home/impact-section";
+import { IMPACT_COMMITMENTS, IMPACT_STATS } from "@/components/home/impact-content";
 import { COLLECTION_PROCESS_STEPS } from "@/components/home/how-it-works-content";
+import { RecyclingAwarenessSection } from "@/components/home/recycling-awareness-section";
+import {
+  RECYCLING_AWARENESS_FACTS,
+  RECYCLING_AWARENESS_SLOGANS,
+  RECYCLING_AWARENESS_TIPS,
+} from "@/components/home/recycling-awareness-content";
 import { SiteHero } from "@/components/home/site-hero";
 import { WasteCategoryCarousel } from "@/components/home/waste-category-carousel";
 import { WhyChooseUsSection } from "@/components/home/why-choose-us-section";
@@ -35,6 +45,13 @@ export default function Home() {
       <WasteCategoryCarousel categories={DEMO_ACTIVE_CATEGORIES} />
       <WhyChooseUsSection benefits={WHY_CHOOSE_US_BENEFITS} />
       <HowItWorksSection steps={COLLECTION_PROCESS_STEPS} />
+      <RecyclingAwarenessSection
+        tips={RECYCLING_AWARENESS_TIPS}
+        facts={RECYCLING_AWARENESS_FACTS}
+        slogans={RECYCLING_AWARENESS_SLOGANS}
+      />
+      <ImpactSection stats={IMPACT_STATS} commitments={IMPACT_COMMITMENTS} />
+      <FaqSection items={FAQ_ITEMS} />
     </main>
   );
 }
