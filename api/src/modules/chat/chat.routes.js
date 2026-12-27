@@ -9,7 +9,7 @@ export const chatRouter = Router()
 const ai = new GoogleGenAI({apiKey: getGeminiKey.gemini_api_key});
 
 
-chatRouter.get('/', chatController.testApi)
+chatRouter.post('/', chatController.testApi)
 chatRouter.get("/general", async (req,res)=>{
 
     const interaction = await ai.interactions.create({

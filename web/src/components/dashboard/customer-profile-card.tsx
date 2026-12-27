@@ -44,7 +44,7 @@ export type CustomerProfile = {
   role: string;
   banned: boolean;
   phone: string;
-  status: string;
+  status?: string | null;
 };
 
 type CustomerProfileCardProps = {
@@ -62,8 +62,11 @@ function formatDate(value: string) {
   });
 }
 
-function formatLabel(value: string) {
-  return value
+function formatLabel(value?: string | null) {
+  const normalized = value?.trim();
+  if (!normalized) return "Unknown";
+
+  return normalized
     .toLowerCase()
     .split(/[_\s-]+/)
     .filter(Boolean)
@@ -105,7 +108,8 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
   const userId = session?.user?.id ?? "";
   const router = useRouter();
   const initial = profile.name.trim().charAt(0).toUpperCase() || "U";
-  const isActive = profile.status.toLowerCase() === "active";
+  const status = profile.status?.trim() || "unknown";
+  const isActive = status.toLowerCase() === "active";
   const handleLogout = async () => {
     setIsSigningOut(true);
 
@@ -154,7 +158,7 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
               <div className="flex flex-wrap gap-2 pt-1">
                 <Badge variant="secondary">{formatLabel(profile.role)}</Badge>
                 <Badge variant={isActive ? "default" : "outline"}>
-                  {formatLabel(profile.status)}
+                  {formatLabel(status)}
                 </Badge>
               </div>
             </div>
@@ -188,7 +192,7 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
           <ProfileField
             icon={Shield}
             label="Status"
-            value={formatLabel(profile.status)}
+            value={formatLabel(status)}
           />
         </div>
 

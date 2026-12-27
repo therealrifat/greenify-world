@@ -42,3 +42,12 @@ export const profileUpdate = async (
 
   return res.json();
 };
+
+
+
+export const chatwithChatbot = async(data)=>{
+ const api = `${BASE_URL}/api/chats/`
+ const res = await  protectedMutation(api, "POST", data);
+ 
+  return res.json();
+}
