@@ -37,9 +37,12 @@ export function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(readStoredMessages);
   const [draft, setDraft] = useState("");
-  const [isSending, setIsSending] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const chatVersionRef = useRef(0);
+
+  const isSending = pendingCount > 0;
 
   useEffect(() => {
     try {
@@ -66,27 +69,32 @@ export function ChatWidget() {
 
   const sendMessage = async (text: string) => {
     const message = text.trim();
-    if (!message || isSending) return;
+    if (!message) return;
 
+    const chatVersion = chatVersionRef.current;
     setMessages((current) => [...current, createChatMessage("user", message)]);
     setDraft("");
-    setIsSending(true);
+    setPendingCount((count) => count + 1);
     inputRef.current?.focus();
 
     try {
       const data = await chatwithChatbot({ message });
+      if (chatVersion !== chatVersionRef.current) return;
+
       const reply = getReplyFromResponse(data);
       setMessages((current) => [
         ...current,
         createChatMessage("assistant", reply),
       ]);
     } catch (error) {
+      if (chatVersion !== chatVersionRef.current) return;
+
       setMessages((current) => [
         ...current,
         createChatMessage("assistant", getChatErrorMessage(error)),
       ]);
     } finally {
-      setIsSending(false);
+      setPendingCount((count) => Math.max(0, count - 1));
       inputRef.current?.focus();
     }
   };
@@ -106,8 +114,7 @@ export function ChatWidget() {
   };
 
   const handleClear = () => {
-    if (isSending) return;
-
+    chatVersionRef.current += 1;
     setMessages([]);
     setDraft("");
 
@@ -128,7 +135,6 @@ export function ChatWidget() {
         >
           <ChatHeader
             hasMessages={messages.length > 0}
-            isSending={isSending}
             onClear={handleClear}
             onClose={() => setOpen(false)}
           />
@@ -140,10 +146,7 @@ export function ChatWidget() {
             className="flex-1 space-y-3 overflow-y-auto bg-emerald-50/30 px-4 py-4"
           >
             {messages.length === 0 ? (
-              <EmptyChatState
-                isSending={isSending}
-                onPromptSelect={sendMessage}
-              />
+              <EmptyChatState onPromptSelect={sendMessage} />
             ) : (
               messages.map((message) => (
                 <ChatBubble
@@ -176,12 +179,10 @@ export function ChatWidget() {
 
 function ChatHeader({
   hasMessages,
-  isSending,
   onClear,
   onClose,
 }: {
   hasMessages: boolean;
-  isSending: boolean;
   onClear: () => void;
   onClose: () => void;
 }) {
@@ -199,10 +200,9 @@ function ChatHeader({
         <button
           type="button"
           onClick={onClear}
-          disabled={isSending}
           aria-label="Clear chat"
           title="Clear chat"
-          className="rounded-lg p-1.5 text-emerald-100/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg p-1.5 text-emerald-100/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300"
         >
           <Trash2 className="size-4" />
         </button>
@@ -221,10 +221,8 @@ function ChatHeader({
 }
 
 function EmptyChatState({
-  isSending,
   onPromptSelect,
 }: {
-  isSending: boolean;
   onPromptSelect: SendMessage;
 }) {
   return (
@@ -236,8 +234,7 @@ function EmptyChatState({
             key={prompt}
             type="button"
             onClick={() => onPromptSelect(prompt)}
-            disabled={isSending}
-            className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             {prompt}
           </button>
@@ -272,14 +269,13 @@ function ChatComposer({
         placeholder="Type your message..."
         aria-label="Message"
         rows={1}
-        disabled={isSending}
         className="min-h-10 max-h-28 flex-1 resize-none py-2"
       />
       <Button
         type="submit"
         size="icon-lg"
-        disabled={!draft.trim() || isSending}
-        aria-label={isSending ? "Sending message" : "Send message"}
+        disabled={!draft.trim()}
+        aria-label={isSending ? "Send another message" : "Send message"}
         className="shrink-0 rounded-xl"
       >
         {isSending ? (

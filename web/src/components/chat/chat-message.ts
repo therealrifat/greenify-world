@@ -13,12 +13,13 @@ export type ChatApiResponse = {
 export const CHAT_STORAGE_KEY = "greenify-chat-messages";
 
 export const WELCOME_MESSAGE =
-  "Hi! I'm the Greenify Assistant. How can I help you with your waste collection today?";
+  "Hi! I'm the Greenify Assistant. I can help with waste categories, pickup requests, recycling, and waste reduction tips.";
 
 export const QUICK_PROMPTS = [
+  "Which waste categories do you accept?",
   "How do I request a pickup?",
-  "What waste can I recycle?",
-  "How do I pay for a collection?",
+  "How is plastic recycled?",
+  "Give me waste reduction tips.",
 ];
 
 export function createChatMessage(
