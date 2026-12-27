@@ -4,7 +4,33 @@ export type ChatMessage = {
   text: string;
 };
 
+export type ChatApiResponse = {
+  reply?: string;
+  mess?: string;
+  message?: string;
+};
+
 export const CHAT_STORAGE_KEY = "greenify-chat-messages";
+
+export const WELCOME_MESSAGE =
+  "Hi! I'm the Greenify Assistant. How can I help you with your waste collection today?";
+
+export const QUICK_PROMPTS = [
+  "How do I request a pickup?",
+  "What waste can I recycle?",
+  "How do I pay for a collection?",
+];
+
+export function createChatMessage(
+  role: ChatMessage["role"],
+  text: string,
+): ChatMessage {
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    role,
+    text,
+  };
+}
 
 export function parseStoredMessages(raw: string | null): ChatMessage[] {
   if (!raw) return [];
@@ -27,29 +53,22 @@ export function parseStoredMessages(raw: string | null): ChatMessage[] {
   }
 }
 
-// Placeholder replies until the chat API is connected.
-export function createLocalAssistantReply(text: string): string {
-  const lower = text.toLowerCase();
-
-  if (lower.includes("pickup") || lower.includes("collect")) {
-    return "You can request a pickup from your dashboard by choosing a waste category, estimated quantity, and pickup details. Our team will review and schedule it.";
+export function getReplyFromResponse(
+  data: ChatApiResponse | null | undefined,
+): string {
+  if (typeof data?.reply === "string" && data.reply.trim()) return data.reply;
+  if (typeof data?.mess === "string" && data.mess.trim()) return data.mess;
+  if (typeof data?.message === "string" && data.message.trim()) {
+    return data.message;
   }
 
-  if (
-    lower.includes("recycl") ||
-    lower.includes("categor") ||
-    lower.includes("waste")
-  ) {
-    return "Browse the Waste Categories page to see what we collect and the collection rate per kilogram for each category.";
+  return "No reply received from the server. Please try again.";
+}
+
+export function getChatErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message.trim()) {
+    return `Sorry, ${error.message}`;
   }
 
-  if (
-    lower.includes("pay") ||
-    lower.includes("invoice") ||
-    lower.includes("fee")
-  ) {
-    return "Once your collection is recorded, you can view the final fee and pay from your request details or the Payments page.";
-  }
-
-  return "Thanks for your message! Live chat support will be connected here soon.";
+  return "Sorry, could not reach the chat server. Please try again.";
 }

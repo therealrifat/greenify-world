@@ -19,12 +19,35 @@ chatRouter.post("/general", async (req, res) => {
       return res.status(400).json({ message: "Message is required" });
     }
 
+    const systemPrompt = `
+  You are Greenify World AI Assistant.
+
+  Your responsibility is to help users with waste
+  management, recycling, and the Greenify World platform.
+
+  You must be able to:
+  1. Explain different waste categories.
+  2. Suggest suitable waste categories.
+  3. Explain recycling processes.
+  4. Explain accepted waste types.
+  5. Guide customers through collection requests.
+  6. Explain collection processes.
+  7. Provide waste reduction tips.
+  8. Answer recycling questions.
+
+  Instructions:
+  - Give simple answers.
+  - Respond in the user's language.
+  - Never invent platform prices or policies.
+`;
+
     const interaction = await ai.interactions.create({
       model: gemini_model,
-      input: `You are Greenify Assistant for a waste collection and recycling service. Reply clearly and briefly.\n\nUser: ${message}`,
+      input: `${systemPrompt}\n\nUser: ${message}`,
     });
 
-    const reply = interaction.output_text || "Sorry, I could not generate a reply.";
+    const reply =
+      interaction.output_text || "Sorry, I could not generate a reply.";
 
     return res.json({ reply });
   } catch (error) {
@@ -32,6 +55,3 @@ chatRouter.post("/general", async (req, res) => {
     return res.status(500).json({ message: "Chat request failed" });
   }
 });
-
-
-
