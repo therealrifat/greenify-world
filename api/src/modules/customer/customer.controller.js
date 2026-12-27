@@ -127,6 +127,7 @@ const payNow = async (req, res) => {
     }
 
     const totalFee = Number(request.finalCollectionFee);
+
     if (!Number.isFinite(totalFee) || totalFee <= 0) {
       return res.status(400).send({
         success: false,
@@ -136,6 +137,7 @@ const payNow = async (req, res) => {
 
     const transId = `TRNX-${randomUUID()}`;
     await dbPaymentRecord.insertOne({
+      customerId:request.customerId,
       requestId,
       transactionId: transId,
       paymentAmount: totalFee,
