@@ -305,6 +305,7 @@ const myProfile = async (req, res) => {
   const result = await dbUsers.findOne({ _id: new ObjectId(id) });
   res.send(result);
 };
+
 const updateProfile = async (req, res) => {
   const { id } = req.params;
   const { _id, ...data } = req.body;
@@ -315,6 +316,13 @@ const updateProfile = async (req, res) => {
   );
   res.send(result);
 };
+
+const allPayments = async(req, res)=>{
+  const {id} = req.params
+ const result = await dbPaymentRecord.find({customerId: id}).toArray()
+res.send(result)
+  
+}
 
 export default {
   addRequestPickup,
@@ -329,4 +337,5 @@ export default {
   cancel,
   myProfile,
   updateProfile,
+  allPayments,
 };

@@ -19,6 +19,7 @@ import customerController from "./customer.controller.js";
 
 //  payment update page 
  custormerRouter.patch("/request/payment/:id", customerController.paymentRequest)
+ custormerRouter.get("/payment/:id", customerController.allPayments)
 
 
 

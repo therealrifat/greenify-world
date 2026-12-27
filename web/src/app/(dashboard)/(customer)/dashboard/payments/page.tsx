@@ -1,8 +1,11 @@
 import { CustomerPaymentsTable } from "@/components/dashboard/customer-payments-table";
-import { DEMO_CUSTOMER_PAYMENTS } from "./demo-data";
+// import { DEMO_CUSTOMER_PAYMENTS } from "./demo-data";
+import { customerPayments } from "@/lib/api/customer";
+import { getLoggedInUserId } from "@/lib/user";
 
-const PaymentsPage = () => {
-  const payments = DEMO_CUSTOMER_PAYMENTS;
+const PaymentsPage = async() => {
+  const userId = await getLoggedInUserId()
+  const payments = await customerPayments(userId)
 
   return (
     <div className="space-y-6">
