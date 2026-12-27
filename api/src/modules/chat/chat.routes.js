@@ -1,25 +1,37 @@
 import { Router } from "express";
-
-import chatController from "./chat.controller.js"
 import { GoogleGenAI } from "@google/genai";
+
+import chatController from "./chat.controller.js";
 import { getGeminiKey } from "../../config/env.js";
 
-export const chatRouter = Router()
+export const chatRouter = Router();
 
-const ai = new GoogleGenAI({apiKey: getGeminiKey.gemini_api_key});
+const { gemini_api_key, gemini_model } = getGeminiKey();
+const ai = new GoogleGenAI({ apiKey: gemini_api_key });
 
+chatRouter.post("/", chatController.testApi);
 
-chatRouter.post('/', chatController.testApi)
-chatRouter.get("/general", async (req,res)=>{
+chatRouter.post("/general", async (req, res) => {
+  try {
+    const message = req.body?.message?.trim();
+
+    if (!message) {
+      return res.status(400).json({ message: "Message is required" });
+    }
 
     const interaction = await ai.interactions.create({
-        model: process.env.GEMINI_AI_MODEL,
-        input : "hello, how are you?"
-    })
+      model: gemini_model,
+      input: `You are Greenify Assistant for a waste collection and recycling service. Reply clearly and briefly.\n\nUser: ${message}`,
+    });
 
-    console.log(interaction.output_text)
-    res.send({mess: interaction.output_text})
-})
+    const reply = interaction.output_text || "Sorry, I could not generate a reply.";
+
+    return res.json({ reply });
+  } catch (error) {
+    console.error("chat error:", error);
+    return res.status(500).json({ message: "Chat request failed" });
+  }
+});
 
 
 

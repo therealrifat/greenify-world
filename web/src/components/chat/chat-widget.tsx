@@ -2,15 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
-import { MessageCircle, SendHorizontal, Trash2, X } from "lucide-react";
+import { Loader2, MessageCircle, SendHorizontal, Trash2, X } from "lucide-react";
 import { cn } from "cn";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { chatwithChatbot } from "@/lib/actions/customer";
 import {
   CHAT_STORAGE_KEY,
-  createLocalAssistantReply,
   parseStoredMessages,
   type ChatMessage,
 } from "./chat-message";
@@ -43,6 +43,7 @@ export function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(readStoredMessages);
   const [draft, setDraft] = useState("");
+  const [isSending, setIsSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -67,20 +68,44 @@ export function ChatWidget() {
     return () => window.removeEventListener("keydown", handleEscape);
   }, [open]);
 
-  const sendMessage = (text: string) => {
+  const sendMessage = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed) return;
+    if (!trimmed || isSending) return;
 
     const userMessage = createMessage("user", trimmed);
-    // Swap this local reply for an API call when the chat endpoint is ready.
-    const assistantMessage = createMessage(
-      "assistant",
-      createLocalAssistantReply(trimmed),
-    );
-
-    setMessages((current) => [...current, userMessage, assistantMessage]);
+    setMessages((current) => [...current, userMessage]);
     setDraft("");
+    setIsSending(true);
     inputRef.current?.focus();
+
+    try {
+      const data = await chatwithChatbot({ message: trimmed });
+      console.log("chat response (browser):", data);
+
+      const reply =
+        typeof data?.reply === "string"
+          ? data.reply
+          : typeof data?.mess === "string"
+            ? data.mess
+            : typeof data?.message === "string"
+              ? data.message
+              : "No reply received from the server. Please try again.";
+
+      setMessages((current) => [...current, createMessage("assistant", reply)]);
+    } catch (error) {
+      console.error("chat request failed:", error);
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : "Could not reach the chat server. Please try again.";
+      setMessages((current) => [
+        ...current,
+        createMessage("assistant", `Sorry, ${message}.`),
+      ]);
+    } finally {
+      setIsSending(false);
+      inputRef.current?.focus();
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -93,11 +118,12 @@ export function ChatWidget() {
   ) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      sendMessage(draft);
+      if (!isSending) void sendMessage(draft);
     }
   };
 
   const handleClear = () => {
+    if (isSending) return;
     setMessages([]);
     setDraft("");
     try {
@@ -129,9 +155,10 @@ export function ChatWidget() {
               <button
                 type="button"
                 onClick={handleClear}
+                disabled={isSending}
                 aria-label="Clear chat"
                 title="Clear chat"
-                className="rounded-lg p-1.5 text-emerald-100/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300"
+                className="rounded-lg p-1.5 text-emerald-100/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Trash2 className="size-4" />
               </button>
@@ -163,8 +190,9 @@ export function ChatWidget() {
                     <button
                       key={prompt}
                       type="button"
-                      onClick={() => sendMessage(prompt)}
-                      className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      onClick={() => void sendMessage(prompt)}
+                      disabled={isSending}
+                      className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {prompt}
                     </button>
@@ -180,6 +208,7 @@ export function ChatWidget() {
                 />
               ))
             )}
+            {isSending && <TypingBubble />}
             <div ref={bottomRef} />
           </div>
 
@@ -195,16 +224,21 @@ export function ChatWidget() {
               placeholder="Type your message..."
               aria-label="Message"
               rows={1}
+              disabled={isSending}
               className="min-h-10 max-h-28 flex-1 resize-none py-2"
             />
             <Button
               type="submit"
               size="icon-lg"
-              disabled={!draft.trim()}
-              aria-label="Send message"
+              disabled={!draft.trim() || isSending}
+              aria-label={isSending ? "Sending message" : "Send message"}
               className="shrink-0 rounded-xl"
             >
-              <SendHorizontal className="size-4" />
+              {isSending ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <SendHorizontal className="size-4" />
+              )}
             </Button>
           </form>
         </section>
@@ -248,6 +282,17 @@ function ChatBubble({
         )}
       >
         {text}
+      </div>
+    </div>
+  );
+}
+
+function TypingBubble() {
+  return (
+    <div className="flex justify-start" aria-live="polite">
+      <div className="flex items-center gap-2 rounded-2xl rounded-bl-sm border border-emerald-100 bg-white px-3.5 py-2.5 text-sm text-muted-foreground shadow-sm">
+        <Loader2 className="size-4 animate-spin text-emerald-700" />
+        <span>Greenify Assistant is typing...</span>
       </div>
     </div>
   );

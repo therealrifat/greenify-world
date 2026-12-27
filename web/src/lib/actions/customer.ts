@@ -45,9 +45,21 @@ export const profileUpdate = async (
 
 
 
-export const chatwithChatbot = async(data)=>{
- const api = `${BASE_URL}/api/chats/`
- const res = await  protectedMutation(api, "POST", data);
- 
-  return res.json();
-}
+export type ChatbotResponse = {
+  reply?: string;
+  mess?: string;
+  message?: string;
+};
+
+export const chatwithChatbot = async (data: { message: string }) => {
+  const api = `${BASE_URL}/api/chats/general`;
+  const res = await protectedMutation(api, "POST", data);
+  const json = (await res.json().catch(() => null)) as ChatbotResponse | null;
+
+  if (!res.ok) {
+    throw new Error(json?.message || "Chat request failed");
+  }
+
+  console.log("chatbot api response:", json);
+  return json ?? {};
+};
