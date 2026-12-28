@@ -8,6 +8,7 @@ const dbUsers = db.collection("user");
 const dbPickUpRequest = db.collection("request-pickup");
 const dbPaymentRecord = db.collection("payments");
 const dbRecycleRecords = db.collection("recycleRecords");
+const dbNotifications = db.collection("notifications");
 
 const getUsersList = async (req, res) => {
   const users = await adminService.getUsers();
@@ -231,6 +232,17 @@ const assignOpPickupRequest = async (req, res) => {
     },
   );
 
+  const notiBody = {
+    userId: assignedOperator.operatorId,
+    title: "New Pickup Assigned",
+    message:
+      "A new pickup request has been assigned to you. Please check the request details.",
+     timeLabel: new Date(),
+    read: false,
+    href: `/operator/dashboard/requests`,
+  };
+
+  await dbNotifications.insertOne(notiBody);
   res.send(result);
 };
 
@@ -257,6 +269,19 @@ const pickupRequestAppRej = async (req, res) => {
     { returnDocument: "after" },
   );
 
+  const finduserId  = await dbPickUpRequest.findOne({_id: new ObjectId(id)})
+  console.log("id:",finduserId.customerId)
+  const notiBody = {
+    userId: finduserId.customerId,
+    title: "Request Approved",
+    message: "Your pickup request has been approved by the admin.",
+    timeLabel: new Date(),
+    read: false,
+    href: "/dashboard/requests/",
+  };
+
+
+  await dbNotifications.insertOne(notiBody);
   res.send(result);
 };
 
@@ -335,14 +360,28 @@ const dashboardStaticNumber = async (req, res) => {
     },
   ];
 
-  const [totalCustomers, totalOperators, requestStats = {}, recycleStats = {}, paymentStats = {}] =
-    await Promise.all([
-      dbUsers.countDocuments({ role: "customer" }),
-      dbUsers.countDocuments({ role: "operator", status: "active" }),
-      dbPickUpRequest.aggregate(requestPipeline).toArray().then((rows) => rows[0]),
-      dbRecycleRecords.aggregate(recycledPipeline).toArray().then((rows) => rows[0]),
-      dbPaymentRecord.aggregate(revenuePipeline).toArray().then((rows) => rows[0]),
-    ]);
+  const [
+    totalCustomers,
+    totalOperators,
+    requestStats = {},
+    recycleStats = {},
+    paymentStats = {},
+  ] = await Promise.all([
+    dbUsers.countDocuments({ role: "customer" }),
+    dbUsers.countDocuments({ role: "operator", status: "active" }),
+    dbPickUpRequest
+      .aggregate(requestPipeline)
+      .toArray()
+      .then((rows) => rows[0]),
+    dbRecycleRecords
+      .aggregate(recycledPipeline)
+      .toArray()
+      .then((rows) => rows[0]),
+    dbPaymentRecord
+      .aggregate(revenuePipeline)
+      .toArray()
+      .then((rows) => rows[0]),
+  ]);
 
   res.send({
     totalCustomers,
@@ -440,13 +479,17 @@ const dashboardChart = async (req, res) => {
     { $sort: { collections: -1 } },
   ];
 
-  const [statusRows, wasteCategoryDistribution, recycleRows, areaCollectionStatistics] =
-    await Promise.all([
-      dbPickUpRequest.aggregate(statusPipeline).toArray(),
-      dbPickUpRequest.aggregate(categoryPipeline).toArray(),
-      dbRecycleRecords.aggregate(recyclePipeline).toArray(),
-      dbPickUpRequest.aggregate(areaPipeline).toArray(),
-    ]);
+  const [
+    statusRows,
+    wasteCategoryDistribution,
+    recycleRows,
+    areaCollectionStatistics,
+  ] = await Promise.all([
+    dbPickUpRequest.aggregate(statusPipeline).toArray(),
+    dbPickUpRequest.aggregate(categoryPipeline).toArray(),
+    dbRecycleRecords.aggregate(recyclePipeline).toArray(),
+    dbPickUpRequest.aggregate(areaPipeline).toArray(),
+  ]);
 
   const statusCountMap = new Map(statusRows.map((row) => [row._id, row.count]));
   const requestStatusDistribution = STATUS_ORDER.map((status) => ({
@@ -490,5 +533,5 @@ export default {
   assignOpPickupRequest,
   pickupRequestAppRej,
   dashboardStaticNumber,
-  dashboardChart
+  dashboardChart,
 };

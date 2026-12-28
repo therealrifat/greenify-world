@@ -7,6 +7,7 @@ const requestPickup = db.collection("request-pickup");
 const dbCatagory = db.collection("categories");
 const dbServiceAreas = db.collection("services-area");
 const dbPaymentRecord = db.collection("payments");
+const dbNotifications = db.collection("notifications");
 
 const VALID_SSL_STATUSES = new Set(["VALID", "VALIDATED"]);
 
@@ -36,8 +37,17 @@ const addRequestPickup = async (req, res) => {
   const result = await db
     .collection("request-pickup")
     .insertOne(requestPickupInfo);
+
+  const notiBody = {
+    userId: "6b25641b80cfcf066dfcaa87",
+    title: "New Pickup Request",
+    message: "A new pickup request has been submitted by a customer.",
+    timeLabel: new Date(),
+    read: false,
+    href: "/admin/dashboard/requests",
+  };
+  const notifications = await dbNotifications.insertOne(notiBody);
   res.send(result);
-  console.log(authHeader);
 };
 
 const getRequestPickup = async (req, res) => {
@@ -112,7 +122,9 @@ const payNow = async (req, res) => {
         .send({ success: false, message: "Invalid request id" });
     }
 
-    const request = await requestPickup.findOne({ _id: new ObjectId(requestId) });
+    const request = await requestPickup.findOne({
+      _id: new ObjectId(requestId),
+    });
     if (!request) {
       return res
         .status(404)
@@ -137,7 +149,7 @@ const payNow = async (req, res) => {
 
     const transId = `TRNX-${randomUUID()}`;
     await dbPaymentRecord.insertOne({
-      customerId:request.customerId,
+      customerId: request.customerId,
       requestId,
       transactionId: transId,
       paymentAmount: totalFee,
@@ -255,6 +267,19 @@ const success = async (req, res) => {
           { _id: new ObjectId(payment.requestId), payment: { $ne: "PAID" } },
           { $set: { payment: "PAID", request: "PAID" } },
         );
+
+      
+
+        const notiBody = {
+          userId: payment.customerId,
+          title: "Payment Completed",
+          message:
+            "Your payment for the pickup request was completed successfully.",
+          timeLabel: new Date(),
+          read: false,
+          href: "/dashboard/requests/",
+        };
+        await dbNotifications.insertOne(notiBody);
       }
     }
 
@@ -272,7 +297,8 @@ const success = async (req, res) => {
 };
 
 // Payment gateway callbacks never mark a request as paid.
-const paymentCallback = (paymentStatus, clientPath, includeError = false) =>
+const paymentCallback =
+  (paymentStatus, clientPath, includeError = false) =>
   async (req, res) => {
     const { tran_id, amount, error } = req.body;
 
@@ -317,12 +343,11 @@ const updateProfile = async (req, res) => {
   res.send(result);
 };
 
-const allPayments = async(req, res)=>{
-  const {id} = req.params
- const result = await dbPaymentRecord.find({customerId: id}).toArray()
-res.send(result)
-  
-}
+const allPayments = async (req, res) => {
+  const { id } = req.params;
+  const result = await dbPaymentRecord.find({ customerId: id }).toArray();
+  res.send(result);
+};
 
 export default {
   addRequestPickup,

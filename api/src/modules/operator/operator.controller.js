@@ -3,7 +3,7 @@ import { db } from "../../config/db.js";
 
 const dbPickUpRequest = db.collection("request-pickup");
 const dbRecycleRecords = db.collection("recycleRecords");
-
+const dbNotifications = db.collection("notifications");
 const getPickupRequest = async (req, res) => {
   const { id } = req.params;
   const pipeline = [
@@ -98,13 +98,19 @@ const updatePickupDate = async (req, res) => {
       returnDocument: "after",
     },
   );
-  console.log(result);
+  const finduserId = await dbPickUpRequest.findOne({ _id: new ObjectId(id) });
 
+  const notiBody = {
+    userId: finduserId.customerId,
+    title: "Pickup Scheduled",
+    message: "Your waste collection has been scheduled for tomorrow.",
+    timeLabel: new Date(),
+    read: false,
+    href: "/dashboard/requests/",
+  };
+  await dbNotifications.insertOne(notiBody);
   res.send(result);
 };
-
-
-
 
 const updateActualWeight = async (req, res) => {
   try {
@@ -122,10 +128,8 @@ const updateActualWeight = async (req, res) => {
           },
         },
         {
-          arrayFilters: [
-            { "elem.categoryId": item.categoryId },
-          ],
-        }
+          arrayFilters: [{ "elem.categoryId": item.categoryId }],
+        },
       );
     }
 
@@ -142,7 +146,7 @@ const updateActualWeight = async (req, res) => {
       },
       {
         returnDocument: "after",
-      }
+      },
     );
 
     if (!result) {
@@ -156,7 +160,6 @@ const updateActualWeight = async (req, res) => {
       success: true,
       data: result,
     });
-
   } catch (error) {
     res.status(500).send({
       success: false,
@@ -165,17 +168,32 @@ const updateActualWeight = async (req, res) => {
   }
 };
 
+const createInvoice = async (req, res) => {
+  const { requestId, ...request } = req.body;
 
-const createInvoice = async (req, res)=>{
-  const {requestId, ...request} = req.body
-
-
-  const result = await dbPickUpRequest.updateOne({ _id: new ObjectId(requestId) },
+  const result = await dbPickUpRequest.updateOne(
+    { _id: new ObjectId(requestId) },
     {
       $set: request,
-    },)
-    res.send(result)
-}
+    },
+  );
+
+  const finduserId = await dbPickUpRequest.findOne({
+    _id: new ObjectId(requestId),
+  });
+
+  const notiBody = {
+    userId: finduserId.customerId,
+    title: "Payment Awaiting",
+    message:
+      "Your waste collection is complete. Please complete the payment for your pickup request.",
+    timeLabel: new Date(),
+    read: false,
+    href: "/dashboard/requests/",
+  };
+  await dbNotifications.insertOne(notiBody);
+  res.send(result);
+};
 
 const recycleRecord = async (req, res) => {
   const { id } = req.params;
@@ -236,11 +254,7 @@ const recycleRecord = async (req, res) => {
   res.send(result);
 };
 
-
 const recycleRecordPost = async (req, res) => {
-
-  
-  
   try {
     const operatorId = req.params.id;
     const {
@@ -255,11 +269,15 @@ const recycleRecordPost = async (req, res) => {
     } = req.body;
 
     if (!ObjectId.isValid(requestId)) {
-      return res.status(400).send({ success: false, message: "Invalid request id" });
+      return res
+        .status(400)
+        .send({ success: false, message: "Invalid request id" });
     }
 
     if (!["PENDING", "PROCESSED"].includes(processingStatus)) {
-      return res.status(400).send({ success: false, message: "Invalid processing status" });
+      return res
+        .status(400)
+        .send({ success: false, message: "Invalid processing status" });
     }
 
     const id = new ObjectId(requestId);
@@ -296,6 +314,22 @@ const recycleRecordPost = async (req, res) => {
       { upsert: true },
     );
 
+
+
+    const finduserId = await dbPickUpRequest.findOne({
+      _id: new ObjectId(requestId),
+    });
+
+    const notiBody = {
+      userId: finduserId.customerId,
+      title: "Recycling Completed",
+      message: "Your collected waste has been successfully recycled.",
+      timeLabel: new Date(),
+      read: false,
+      href: "/dashboard/requests/",
+    };
+    await dbNotifications.insertOne(notiBody);
+
     res.send({ success: true, recycleResult, requestUpdated });
   } catch (error) {
     res.status(500).send({ success: false, message: error.message });
@@ -309,5 +343,5 @@ export default {
   updateActualWeight,
   createInvoice,
   recycleRecord,
-  recycleRecordPost
+  recycleRecordPost,
 };

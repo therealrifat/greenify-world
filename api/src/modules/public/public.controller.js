@@ -1,6 +1,7 @@
 import { db } from "../../config/db.js";
 
 const dbCatagory = db.collection("categories");
+const dbNotifications = db.collection("notifications");
 
 const activeCategories = async (req, res) => {
   const query = { status: "active" };
@@ -9,6 +10,15 @@ const activeCategories = async (req, res) => {
 };
 
 
+const userNotifications = async (req, res)=>{
+  const {id}= req.params
+  const query = {userId: id}
+  const result = await dbNotifications.find(query).toArray()
+  console.log(query)
+  res.send(result)
+}
+
 export default {
-activeCategories
+activeCategories,
+userNotifications
 }

@@ -9,3 +9,4 @@ publicRouter.get('/', (req, res)=>{
 
 
 publicRouter.get('/active-categories', publicController.activeCategories)
+publicRouter.get('/notifications/:id', publicController.userNotifications)
