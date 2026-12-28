@@ -44,7 +44,7 @@ const addRequestPickup = async (req, res) => {
     message: "A new pickup request has been submitted by a customer.",
     timeLabel: new Date(),
     read: false,
-    href: "/admin/dashboard/requests",
+    href: "/admin/dashboard/request",
   };
   const notifications = await dbNotifications.insertOne(notiBody);
   res.send(result);
@@ -277,7 +277,7 @@ const success = async (req, res) => {
             "Your payment for the pickup request was completed successfully.",
           timeLabel: new Date(),
           read: false,
-          href: "/dashboard/requests/",
+          href: "/dashboard/payments",
         };
         await dbNotifications.insertOne(notiBody);
       }
