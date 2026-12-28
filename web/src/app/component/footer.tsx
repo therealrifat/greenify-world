@@ -4,6 +4,7 @@ import { ArrowUpRight, Clock3, Mail, Phone, Recycle } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { categoryAnchorId } from "@/components/categories/collection-category";
+import { getDashboardHref, type AppRole } from "@/lib/dashboard";
 import { DEMO_ACTIVE_CATEGORIES } from "@/lib/demo-categories";
 
 const QUICK_LINKS = [
@@ -12,7 +13,6 @@ const QUICK_LINKS = [
   { label: "Services", href: "/services" },
   { label: "Waste Categories", href: "/waste-categories" },
   { label: "Request Pickup", href: "/dashboard/request-pickup" },
-  { label: "Dashboard", href: "/dashboard" },
 ];
 
 const SOCIAL_LINKS = [
@@ -46,8 +46,12 @@ function FooterHeading({ children }: { children: ReactNode }) {
   );
 }
 
-export function Footer() {
+export function Footer({ role }: { role?: AppRole | null }) {
   const year = new Date().getFullYear();
+  const quickLinks = [
+    ...QUICK_LINKS,
+    { label: "Dashboard", href: getDashboardHref(role) },
+  ];
 
   return (
     <footer className="relative overflow-hidden bg-emerald-950 text-emerald-50">
@@ -102,7 +106,7 @@ export function Footer() {
           <div className="space-y-4">
             <FooterHeading>Quick Links</FooterHeading>
             <ul className="space-y-2.5 text-sm">
-              {QUICK_LINKS.map(({ label, href }) => (
+              {quickLinks.map(({ label, href }) => (
                 <li key={label}>
                   <Link
                     href={href}

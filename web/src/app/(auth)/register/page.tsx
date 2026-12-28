@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardHref } from "@/lib/dashboard";
 
 const FORM_FIELDS = [
   {
@@ -84,8 +85,13 @@ const RegisterPage = () => {
         return;
       }
 
+      const { data: session } = await authClient.getSession({
+        query: { disableCookieCache: true },
+      });
+
       toast.success("Account created successfully");
-      router.push("/dashboard");
+      router.push(getDashboardHref(session?.user?.role));
+      router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {

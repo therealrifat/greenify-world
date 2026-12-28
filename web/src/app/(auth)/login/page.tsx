@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardHref } from "@/lib/dashboard";
 
 const EMAIL_FIELD = {
   id: "email",
@@ -49,7 +50,6 @@ const LoginPage = () => {
         email: payload.email as string,
         password: payload.password as string,
         rememberMe: true,
-        callbackURL: "/dashboard",
       });
 
       if (error) {
@@ -57,8 +57,13 @@ const LoginPage = () => {
         return;
       }
 
+      const { data: session } = await authClient.getSession({
+        query: { disableCookieCache: true },
+      });
+
       toast.success("Signed in successfully");
-      router.push("/dashboard");
+      router.push(getDashboardHref(session?.user?.role));
+      router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {

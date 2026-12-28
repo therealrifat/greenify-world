@@ -8,6 +8,7 @@ import { Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { NavbarAuth } from "@/components/auth/navbar-auth";
 import { Button } from "@/components/ui/button";
+import type { AppRole } from "@/lib/dashboard";
 import { cn } from "cn";
 
 const NAV_LINKS = [
@@ -63,7 +64,7 @@ function NavLink({
   );
 }
 
-const Navbar = () => {
+const Navbar = ({ role }: { role?: AppRole | null }) => {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -89,7 +90,7 @@ const Navbar = () => {
         </div>
 
         <div className="hidden md:block">
-          <NavbarAuth />
+          <NavbarAuth role={role} />
         </div>
 
         <Button
@@ -119,7 +120,7 @@ const Navbar = () => {
             ))}
           </div>
           <div className="mt-4 border-t border-border pt-4">
-            <NavbarAuth onNavigate={closeMenu} />
+            <NavbarAuth role={role} onNavigate={closeMenu} />
           </div>
         </div>
       )}

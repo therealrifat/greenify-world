@@ -10,7 +10,13 @@ import { getDashboardHref } from "@/lib/dashboard";
 import { GuestAuthActions } from "@/components/auth/guest-auth-actions";
 import { UserMenu } from "@/components/auth/user-menu";
 
-export function NavbarAuth({ onNavigate }: { onNavigate?: () => void }) {
+export function NavbarAuth({
+  role,
+  onNavigate,
+}: {
+  role?: string | null;
+  onNavigate?: () => void;
+}) {
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) {
@@ -28,7 +34,7 @@ export function NavbarAuth({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
       <Link
-        href={getDashboardHref(session.user.role)}
+        href={getDashboardHref(role ?? session.user.role)}
         onClick={onNavigate}
         className={cn(buttonVariants({ variant: "outline", size: "sm" }), "justify-center gap-2")}
       >
