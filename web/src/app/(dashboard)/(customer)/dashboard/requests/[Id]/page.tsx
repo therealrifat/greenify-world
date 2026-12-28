@@ -32,8 +32,11 @@ const REQUEST_STATUS_FLOW = [
 
 type RequestStatus = (typeof REQUEST_STATUS_FLOW)[number];
 
-function formatDate(value: string) {
-  return new Date(`${value}T00:00:00`).toLocaleDateString("en-US", {
+function formatDate(value?: string | null) {
+  if (!value) return "—";
+  const date = new Date(value.includes("T") ? value : `${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -334,11 +337,18 @@ const RequestDetails = async ({
 }) => {
   const { Id } = await params;
 
-  const request = await requestPickupDetails(Id)
-  
-  console.log(request)
+  let request: PickupRequestRecord | null = null;
+  try {
+    const result = await requestPickupDetails(Id);
+    request =
+      result && typeof result === "object" && "data" in result && result.data
+        ? (result.data as PickupRequestRecord)
+        : ((result as PickupRequestRecord | null) ?? null);
+  } catch {
+    request = null;
+  }
 
-  if (!request) {
+  if (!request || !request._id) {
     return <RequestNotFound />;
   }
 

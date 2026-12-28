@@ -9,6 +9,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getAllPickupRequest } from "@/lib/api/admin";
+import { toArray } from "@/lib/utils";
+import type { AdminPickupRequest } from "@/type/customer";
 
 const REQUEST_STATUS_OPTIONS = [
   { value: "all", label: "All statuses" },
@@ -22,7 +24,13 @@ const REQUEST_STATUS_OPTIONS = [
 ] as const;
 
 export default async function ManageRequest() {
-  const pickupRequest = await getAllPickupRequest()
+  let pickupRequest: AdminPickupRequest[] = [];
+  try {
+    const result = await getAllPickupRequest();
+    pickupRequest = toArray<AdminPickupRequest>(result);
+  } catch {
+    pickupRequest = [];
+  }
 
   return (
     <div className="space-y-6">

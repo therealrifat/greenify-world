@@ -2,10 +2,21 @@ import { OperatorAssignedRequestsTable } from "@/components/dashboard/operator-a
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getOpPickupRequest } from "@/lib/api/operator";
 import { getLoggedInUserId } from "@/lib/user";
+import { toArray } from "@/lib/utils";
+import type { OperatorPickupRequest } from "@/type/customer";
 
 const MyAssignedRequests = async () => {
   const userId = await getLoggedInUserId();
-  const requests = await getOpPickupRequest(userId);
+
+  let requests: OperatorPickupRequest[] = [];
+  if (userId) {
+    try {
+      const result = await getOpPickupRequest(userId);
+      requests = toArray<OperatorPickupRequest>(result);
+    } catch {
+      requests = [];
+    }
+  }
 
   return (
     <div className="space-y-6">

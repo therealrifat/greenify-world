@@ -23,7 +23,8 @@ export function formatPickupDate(value?: string | null) {
   });
 }
 
-export function formatRequestId(id: string) {
+export function formatRequestId(id?: string | null) {
+  if (!id) return "—";
   return id.slice(-6).toUpperCase();
 }
 

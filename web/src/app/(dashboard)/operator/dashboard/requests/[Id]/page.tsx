@@ -14,7 +14,6 @@ const OperatorRequestDetailsPage = async ({
 
   try {
     const result = await getOpPickupRequestDetails(Id);
-    console.log(result)
     request = (Array.isArray(result) ? result[0] : result) as
       | OperatorPickupRequest
       | null
