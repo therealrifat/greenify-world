@@ -1,6 +1,6 @@
 import { AdminDashboardCharts } from "@/components/dashboard/admin-dashboard-charts";
 import { AdminDashboardSummaryCards } from "@/components/dashboard/admin-dashboard-summary-cards";
-import { getDashbordSummary } from "@/lib/api/admin";
+import { getDashbordCharts, getDashbordSummary } from "@/lib/api/admin";
 import { getAdminDashboardData } from "@/lib/demo/admin-dashboard-data";
 
 const AdminDashboard = async() => {
@@ -8,6 +8,7 @@ const AdminDashboard = async() => {
   const data = getAdminDashboardData();
   const adminDashboradSummary = await getDashbordSummary()
   console.log(adminDashboradSummary)
+  const adminDashboradChart = await getDashbordCharts()
 
   return (
     <div className="space-y-6">
@@ -19,7 +20,7 @@ const AdminDashboard = async() => {
       </div>
 
       <AdminDashboardSummaryCards summary={adminDashboradSummary} />
-      <AdminDashboardCharts data={data} />
+      <AdminDashboardCharts data={adminDashboradChart} />
     </div>
   );
 };

@@ -35,3 +35,4 @@ adminRouter.patch("/pickup-request/status/:id", adminController.pickupRequestApp
 //dashboard
 
 adminRouter.get("/dashboard/number", adminController.dashboardStaticNumber)
+adminRouter.get("/dashboard/charts", adminController.dashboardChart)

@@ -357,6 +357,119 @@ const dashboardStaticNumber = async (req, res) => {
   });
 };
 
+const dashboardChart = async (req, res) => {
+  // Keep these two values fixed for now.
+  const monthlyCollectionRequest = [
+    { month: "Jul", requests: 24 },
+    { month: "Aug", requests: 31 },
+    { month: "Sep", requests: 28 },
+    { month: "Oct", requests: 36 },
+    { month: "Nov", requests: 42 },
+    { month: "Dec", requests: 39 },
+  ];
+
+  const monthlyRevenue = [
+    { month: "Jul", revenue: 42000 },
+    { month: "Aug", revenue: 52500 },
+    { month: "Sep", revenue: 48900 },
+    { month: "Oct", revenue: 64800 },
+    { month: "Nov", revenue: 71400 },
+    { month: "Dec", revenue: 68400 },
+  ];
+
+  const STATUS_ORDER = [
+    "REQUESTED",
+    "APPROVED",
+    "SCHEDULED",
+    "COLLECTED",
+    "AWAITING_PAYMENT",
+    "PAID",
+    "COMPLETED",
+  ];
+
+  const statusPipeline = [{ $group: { _id: "$request", count: { $sum: 1 } } }];
+
+  const categoryPipeline = [
+    { $unwind: "$items" },
+    {
+      $group: {
+        _id: { $ifNull: ["$items.name", "Unknown"] },
+        weightKg: { $sum: { $ifNull: ["$items.actualWeightKg", 0] } },
+      },
+    },
+    { $project: { _id: 0, category: "$_id", weightKg: 1 } },
+    { $sort: { weightKg: -1 } },
+  ];
+
+  const recyclePipeline = [
+    {
+      $group: {
+        _id: null,
+        recycledWeightKg: { $sum: { $ifNull: ["$totalRecycleWeight", 0] } },
+        nonRecycledWeightKg: {
+          $sum: { $ifNull: ["$totalNonRecycleWeight", 0] },
+        },
+      },
+    },
+  ];
+
+  const areaPipeline = [
+    {
+      $group: {
+        _id: { $ifNull: ["$areaName", "Unknown area"] },
+        collections: { $sum: 1 },
+        weightKg: {
+          $sum: {
+            $ifNull: [
+              "$actualCollectedWeightKg",
+              {
+                $sum: {
+                  $map: {
+                    input: { $ifNull: ["$items", []] },
+                    as: "item",
+                    in: { $ifNull: ["$$item.actualWeightKg", 0] },
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
+    },
+    { $project: { _id: 0, area: "$_id", collections: 1, weightKg: 1 } },
+    { $sort: { collections: -1 } },
+  ];
+
+  const [statusRows, wasteCategoryDistribution, recycleRows, areaCollectionStatistics] =
+    await Promise.all([
+      dbPickUpRequest.aggregate(statusPipeline).toArray(),
+      dbPickUpRequest.aggregate(categoryPipeline).toArray(),
+      dbRecycleRecords.aggregate(recyclePipeline).toArray(),
+      dbPickUpRequest.aggregate(areaPipeline).toArray(),
+    ]);
+
+  const statusCountMap = new Map(statusRows.map((row) => [row._id, row.count]));
+  const requestStatusDistribution = STATUS_ORDER.map((status) => ({
+    status,
+    count: statusCountMap.get(status) ?? 0,
+  }));
+
+  const recycleStats = recycleRows[0] ?? {};
+  const recycledVsNonRecycled = [
+    { label: "Recycled", weightKg: recycleStats.recycledWeightKg ?? 0 },
+    { label: "Non-Recycled", weightKg: recycleStats.nonRecycledWeightKg ?? 0 },
+  ];
+
+  res.send({
+    monthlyCollectionRequest,
+    monthlyRevenue,
+    requestStatusDistribution,
+    wasteCategoryDistribution,
+    recycledVsNonRecycled,
+    areaCollectionStatistics,
+  });
+};
+
 export default {
   getUsersList,
   addCategories,
@@ -377,4 +490,5 @@ export default {
   assignOpPickupRequest,
   pickupRequestAppRej,
   dashboardStaticNumber,
+  dashboardChart
 };

@@ -47,5 +47,10 @@ export const getDashbordSummary = async () => {
   const res = await authFetch(api);
   return res.json();
 };
+export const getDashbordCharts = async () => {
+  const api = `${BASE_URL}/api/admin/dashboard/charts`
+  const res = await authFetch(api);
+  return res.json();
+};
 
 
