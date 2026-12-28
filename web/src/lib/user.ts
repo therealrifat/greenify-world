@@ -2,7 +2,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "./auth";
-import { getDashboardHref, isAppRole, type AppRole } from "./dashboard";
+import { isAppRole, type AppRole } from "./dashboard";
 
 const getServerSession = cache(async () =>
   auth.api.getSession({ headers: await headers() }),
@@ -75,7 +75,7 @@ export async function requireDashboardRole(allowedRole: AppRole) {
   }
 
   if (role !== allowedRole) {
-    redirect(getDashboardHref(role));
+    redirect("/unauthorized");
   }
 }
 
