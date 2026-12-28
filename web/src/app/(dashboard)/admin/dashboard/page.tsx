@@ -1,14 +1,10 @@
 import { AdminDashboardCharts } from "@/components/dashboard/admin-dashboard-charts";
 import { AdminDashboardSummaryCards } from "@/components/dashboard/admin-dashboard-summary-cards";
 import { getDashbordCharts, getDashbordSummary } from "@/lib/api/admin";
-import { getAdminDashboardData } from "@/lib/demo/admin-dashboard-data";
 
-const AdminDashboard = async() => {
-  // Demo data for now; replace getAdminDashboardData() with DB queries later.
-  const data = getAdminDashboardData();
-  const adminDashboradSummary = await getDashbordSummary()
-  console.log(adminDashboradSummary)
-  const adminDashboradChart = await getDashbordCharts()
+const AdminDashboard = async () => {
+  const adminDashboradSummary = await getDashbordSummary();
+  const adminDashboradChart = await getDashbordCharts();
 
   return (
     <div className="space-y-6">

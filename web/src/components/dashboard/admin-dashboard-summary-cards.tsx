@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { AdminDashboardSummary } from "@/lib/demo/admin-dashboard-data";
+import type { AdminDashboardSummary } from "@/type/admin";
 
 type SummaryCard = {
   title: string;

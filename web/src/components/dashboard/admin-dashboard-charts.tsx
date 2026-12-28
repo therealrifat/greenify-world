@@ -32,7 +32,7 @@ import type {
   MonthlyRevenuePoint,
   RequestStatusPoint,
   WasteRecoveryPoint,
-} from "@/lib/demo/admin-dashboard-data";
+} from "@/type/admin";
 
 function formatBdt(value: number) {
   return `৳${value.toLocaleString()}`;
@@ -248,7 +248,7 @@ function AreaCollectionChart({ data }: { data: AreaCollectionPoint[] }) {
 export function AdminDashboardCharts({ data }: { data: AdminDashboardData }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <MonthlyRequestsChart data={data.monthlyCollectionRequests} />
+      <MonthlyRequestsChart data={data.monthlyCollectionRequest} />
       <MonthlyRevenueChart data={data.monthlyRevenue} />
       <WasteCategoryChart data={data.wasteCategoryDistribution} />
       <RecycledVsNonRecycledChart data={data.recycledVsNonRecycled} />
