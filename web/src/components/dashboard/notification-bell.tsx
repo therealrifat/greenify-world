@@ -13,7 +13,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { DashboardNotification } from "@/lib/demo/notifications-data";
+import {
+  formatNotificationTime,
+  type DashboardNotification,
+} from "@/lib/demo/notifications-data";
 
 export function NotificationBell({
   initialNotifications,
@@ -26,7 +29,7 @@ export function NotificationBell({
 
   const markAsRead = (id: string) => {
     setNotifications((current) =>
-      current.map((item) => (item.id === id ? { ...item, read: true } : item)),
+      current.map((item) => (item._id === id ? { ...item, read: true } : item)),
     );
   };
 
@@ -35,7 +38,7 @@ export function NotificationBell({
   };
 
   const handleNotificationClick = (notification: DashboardNotification) => {
-    markAsRead(notification.id);
+    markAsRead(notification._id);
     if (notification.href) {
       router.push(notification.href);
     }
@@ -83,7 +86,7 @@ export function NotificationBell({
           <div className="max-h-80 overflow-y-auto p-1">
             {notifications.map((notification) => (
               <DropdownMenuItem
-                key={notification.id}
+                key={notification._id}
                 onClick={() => handleNotificationClick(notification)}
                 className="flex cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-2.5"
               >
@@ -105,7 +108,7 @@ export function NotificationBell({
                       {notification.title}
                     </span>
                     <span className="shrink-0 text-[11px] text-muted-foreground">
-                      {notification.timeLabel}
+                      {formatNotificationTime(notification.timeLabel)}
                     </span>
                   </div>
                   <p className="text-xs leading-relaxed text-muted-foreground">

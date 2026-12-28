@@ -13,7 +13,7 @@ const activeCategories = async (req, res) => {
 const userNotifications = async (req, res)=>{
   const {id}= req.params
   const query = {userId: id}
-  const result = await dbNotifications.find(query).toArray()
+  const result = await dbNotifications.find(query).sort({ timeLabel: -1 }).toArray()
   console.log(query)
   res.send(result)
 }

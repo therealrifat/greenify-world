@@ -8,3 +8,10 @@ export const publicActiveCategory = async()=>{
   const res = await authFetch(api)
   return res.json()
 }
+
+export const userNotifications = async(userId: string)=>{
+  const api = `${BASE_URL}/api/public/notifications/${userId}`
+  const res = await authFetch(api)
+  return res.json()
+}
+
