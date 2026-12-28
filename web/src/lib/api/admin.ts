@@ -42,5 +42,10 @@ export const getActiveOperator = async (): Promise<ActiveOperatorOption[]> => {
   const res = await authFetch(api);
   return res.json();
 };
+export const getDashbordSummary = async () => {
+  const api = `${BASE_URL}/api/admin/dashboard/number`
+  const res = await authFetch(api);
+  return res.json();
+};
 
 

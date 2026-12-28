@@ -29,3 +29,9 @@ adminRouter.get("/pickup-requests/", adminController.getPickupRequests)
 adminRouter.get("/pickup-request/:id", adminController.getPickupRequestDetails)
 adminRouter.patch("/pickup-request/op-assign/:id", adminController.assignOpPickupRequest)
 adminRouter.patch("/pickup-request/status/:id", adminController.pickupRequestAppRej)
+
+
+
+//dashboard
+
+adminRouter.get("/dashboard/number", adminController.dashboardStaticNumber)

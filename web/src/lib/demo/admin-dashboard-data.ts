@@ -35,6 +35,12 @@ export type RequestStatusPoint = {
   count: number;
 };
 
+export type AreaCollectionPoint = {
+  area: string;
+  collections: number;
+  weightKg: number;
+};
+
 export type AdminDashboardData = {
   summary: AdminDashboardSummary;
   monthlyCollectionRequests: MonthlyRequestPoint[];
@@ -42,6 +48,7 @@ export type AdminDashboardData = {
   wasteCategoryDistribution: CategoryWeightPoint[];
   recycledVsNonRecycled: WasteRecoveryPoint[];
   requestStatusDistribution: RequestStatusPoint[];
+  areaCollectionStatistics: AreaCollectionPoint[];
 };
 
 // Demo data only. Replace this function with DB queries when the API is ready.
@@ -88,6 +95,15 @@ export function getAdminDashboardData(): AdminDashboardData {
     { label: "Non-Recycled", weightKg: 3120 },
   ];
 
+  const areaCollectionStatistics: AreaCollectionPoint[] = [
+    { area: "Dhaka North", collections: 48, weightKg: 2980 },
+    { area: "Dhaka South", collections: 42, weightKg: 2620 },
+    { area: "Mirpur", collections: 35, weightKg: 2180 },
+    { area: "Uttara", collections: 30, weightKg: 1860 },
+    { area: "Dhanmondi", collections: 28, weightKg: 1740 },
+    { area: "Gulshan", collections: 17, weightKg: 1100 },
+  ];
+  
   return {
     summary: {
       totalCustomers: 128,
@@ -105,5 +121,6 @@ export function getAdminDashboardData(): AdminDashboardData {
     wasteCategoryDistribution,
     recycledVsNonRecycled,
     requestStatusDistribution,
+    areaCollectionStatistics,
   };
 }

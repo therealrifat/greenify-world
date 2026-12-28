@@ -6,6 +6,8 @@ const dbCatagory = db.collection("categories");
 const dbServiceAreas = db.collection("services-area");
 const dbUsers = db.collection("user");
 const dbPickUpRequest = db.collection("request-pickup");
+const dbPaymentRecord = db.collection("payments");
+const dbRecycleRecords = db.collection("recycleRecords");
 
 const getUsersList = async (req, res) => {
   const users = await adminService.getUsers();
@@ -258,6 +260,103 @@ const pickupRequestAppRej = async (req, res) => {
   res.send(result);
 };
 
+const dashboardStaticNumber = async (req, res) => {
+  const requestPipeline = [
+    {
+      $facet: {
+        totals: [
+          {
+            $group: {
+              _id: null,
+              totalCollectionRequests: { $sum: 1 },
+              pendingRequests: {
+                $sum: {
+                  $cond: [
+                    {
+                      $in: [
+                        "$request",
+                        ["REQUESTED", "APPROVED", "AWAITING_PAYMENT"],
+                      ],
+                    },
+                    1,
+                    0,
+                  ],
+                },
+              },
+              scheduledPickups: {
+                $sum: { $cond: [{ $eq: ["$request", "SCHEDULED"] }, 1, 0] },
+              },
+              completedRequests: {
+                $sum: { $cond: [{ $eq: ["$request", "COMPLETED"] }, 1, 0] },
+              },
+              totalWasteCollectedKg: {
+                $sum: {
+                  $ifNull: [
+                    "$actualCollectedWeightKg",
+                    {
+                      $sum: {
+                        $map: {
+                          input: { $ifNull: ["$items", []] },
+                          as: "item",
+                          in: { $ifNull: ["$$item.actualWeightKg", 0] },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    { $unwind: { path: "$totals", preserveNullAndEmptyArrays: true } },
+    { $replaceRoot: { newRoot: { $ifNull: ["$totals", {}] } } },
+  ];
+
+  const recycledPipeline = [
+    {
+      $group: {
+        _id: null,
+        totalRecycledWasteKg: {
+          $sum: { $ifNull: ["$totalRecycleWeight", 0] },
+        },
+      },
+    },
+  ];
+
+  const revenuePipeline = [
+    { $match: { paymentStatus: "PAID" } },
+    {
+      $group: {
+        _id: null,
+        totalRevenue: { $sum: { $ifNull: ["$paymentAmount", 0] } },
+      },
+    },
+  ];
+
+  const [totalCustomers, totalOperators, requestStats = {}, recycleStats = {}, paymentStats = {}] =
+    await Promise.all([
+      dbUsers.countDocuments({ role: "customer" }),
+      dbUsers.countDocuments({ role: "operator", status: "active" }),
+      dbPickUpRequest.aggregate(requestPipeline).toArray().then((rows) => rows[0]),
+      dbRecycleRecords.aggregate(recycledPipeline).toArray().then((rows) => rows[0]),
+      dbPaymentRecord.aggregate(revenuePipeline).toArray().then((rows) => rows[0]),
+    ]);
+
+  res.send({
+    totalCustomers,
+    totalOperators,
+    totalCollectionRequests: requestStats.totalCollectionRequests ?? 0,
+    pendingRequests: requestStats.pendingRequests ?? 0, // REQUESTED + APPROVED + AWAITING_PAYMENT
+    scheduledPickups: requestStats.scheduledPickups ?? 0, // SCHEDULED
+    completedRequests: requestStats.completedRequests ?? 0, // COMPLETED
+    totalWasteCollectedKg: requestStats.totalWasteCollectedKg ?? 0,
+    totalRecycledWasteKg: recycleStats.totalRecycledWasteKg ?? 0,
+    totalRevenue: paymentStats.totalRevenue ?? 0,
+  });
+};
+
 export default {
   getUsersList,
   addCategories,
@@ -277,4 +376,5 @@ export default {
   getActiveOperators,
   assignOpPickupRequest,
   pickupRequestAppRej,
+  dashboardStaticNumber,
 };

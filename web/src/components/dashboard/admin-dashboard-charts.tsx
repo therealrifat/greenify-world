@@ -6,6 +6,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   XAxis,
   YAxis,
 } from "recharts";
@@ -15,6 +16,8 @@ import {
   DonutChartCard,
   CATEGORY_COLORS,
   RECOVERY_COLORS,
+  formatKg,
+  getColor,
 } from "@/components/dashboard/dashboard-chart-parts";
 import {
   ChartTooltip,
@@ -23,6 +26,7 @@ import {
 } from "@/components/ui/chart";
 import type {
   AdminDashboardData,
+  AreaCollectionPoint,
   CategoryWeightPoint,
   MonthlyRequestPoint,
   MonthlyRevenuePoint,
@@ -33,6 +37,15 @@ import type {
 function formatBdt(value: number) {
   return `৳${value.toLocaleString()}`;
 }
+
+const AREA_COLORS: Record<string, string> = {
+  "Dhaka North": "#2563EB", // blue
+  "Dhaka South": "#0EA5E9", // sky
+  Mirpur: "#F59E0B", // amber
+  Uttara: "#8B5CF6", // violet
+  Dhanmondi: "#16A34A", // green
+  Gulshan: "#EA580C", // orange
+};
 
 function formatStatus(status: string) {
   return status
@@ -173,6 +186,65 @@ function RequestStatusChart({ data }: { data: RequestStatusPoint[] }) {
   );
 }
 
+function AreaCollectionChart({ data }: { data: AreaCollectionPoint[] }) {
+  const items = data.map((item, index) => ({
+    ...item,
+    fill: getColor(AREA_COLORS, item.area, index),
+  }));
+
+  const config = {
+    collections: { label: "Collections", color: "var(--chart-1)" },
+  } satisfies ChartConfig;
+
+  return (
+    <ChartCard
+      title="Area-wise Collection Statistics"
+      description="Collection requests by service area (hover for collected weight)"
+      config={config}
+    >
+      <BarChart
+        data={items}
+        layout="vertical"
+        margin={{ left: 8, right: 16 }}
+      >
+        <CartesianGrid horizontal={false} />
+        <YAxis
+          dataKey="area"
+          type="category"
+          tickLine={false}
+          axisLine={false}
+          width={88}
+        />
+        <XAxis dataKey="collections" type="number" tickLine={false} axisLine={false} />
+        <ChartTooltip
+          cursor={false}
+          content={
+            <ChartTooltipContent
+              formatter={(value, _name, item) => {
+                const row = item.payload as AreaCollectionPoint | undefined;
+                const weight = row?.weightKg ?? 0;
+                return (
+                  <div className="flex w-full items-center justify-between gap-4">
+                    <span className="text-muted-foreground">Collections</span>
+                    <span className="font-mono font-medium tabular-nums">
+                      {Number(value).toLocaleString()} ({formatKg(weight)})
+                    </span>
+                  </div>
+                );
+              }}
+            />
+          }
+        />
+        <Bar dataKey="collections" radius={4}>
+          {items.map((item) => (
+            <Cell key={item.area} fill={item.fill} />
+          ))}
+        </Bar>
+      </BarChart>
+    </ChartCard>
+  );
+}
+
 export function AdminDashboardCharts({ data }: { data: AdminDashboardData }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -181,6 +253,7 @@ export function AdminDashboardCharts({ data }: { data: AdminDashboardData }) {
       <WasteCategoryChart data={data.wasteCategoryDistribution} />
       <RecycledVsNonRecycledChart data={data.recycledVsNonRecycled} />
       <RequestStatusChart data={data.requestStatusDistribution} />
+      <AreaCollectionChart data={data.areaCollectionStatistics} />
     </div>
   );
 }
