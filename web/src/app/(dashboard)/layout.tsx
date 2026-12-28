@@ -1,11 +1,15 @@
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
+import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { requireSession } from "@/lib/user";
+import { getDemoNotifications } from "@/lib/demo/notifications-data";
+import { getServerUserRole, requireSession } from "@/lib/user";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   await requireSession();
+  const role = await getServerUserRole();
+  const notifications = getDemoNotifications(role ?? "customer");
 
   return (
     <TooltipProvider>
@@ -16,6 +20,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />
             <span className="text-sm font-medium text-muted-foreground">Dashboard</span>
+            <div className="ml-auto">
+              <NotificationBell initialNotifications={notifications} />
+            </div>
           </header>
           <div className="flex flex-1 flex-col p-4">{children}</div>
         </SidebarInset>
