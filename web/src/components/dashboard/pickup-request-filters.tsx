@@ -60,6 +60,7 @@ export function PickupRequestFilters({
     const timeout = window.setTimeout(() => {
       const queryString = createQueryString(searchParams, {
         [searchParamKey]: normalized || null,
+        page: null,
       });
       router.replace(`${pathname}${queryString}`, { scroll: false });
     }, 300);
@@ -71,6 +72,7 @@ export function PickupRequestFilters({
     const value = nextValue ?? statusAllValue;
     const queryString = createQueryString(searchParams, {
       [statusParamKey]: value === statusAllValue ? null : value,
+      page: null,
     });
     router.replace(`${pathname}${queryString}`, { scroll: false });
   };

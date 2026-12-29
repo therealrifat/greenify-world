@@ -10,6 +10,31 @@ const dbPaymentRecord = db.collection("payments");
 const dbRecycleRecords = db.collection("recycleRecords");
 const dbNotifications = db.collection("notifications");
 
+const VALID_PICKUP_REQUEST_STATUSES = new Set([
+  "REQUESTED",
+  "APPROVED",
+  "SCHEDULED",
+  "COLLECTED",
+  "AWAITING_PAYMENT",
+  "PAID",
+  "COMPLETED",
+  "REJECTED",
+]);
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function normalizeQueryValue(value) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function parsePositiveInt(value, fallback, max) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 1) return fallback;
+  return Math.min(Math.floor(parsed), max);
+}
+
 const getUsersList = async (req, res) => {
   const users = await adminService.getUsers();
   console.log(users);
@@ -143,40 +168,115 @@ const updateOperator = async (req, res) => {
 };
 
 const getPickupRequests = async (req, res) => {
-  const pipeline = [
-    {
-      $set: {
-        customerId: {
-          $toObjectId: "$customerId",
+  try {
+    const { request, search, page, limit } = req.query;
+    const requestStatus = normalizeQueryValue(request);
+    const searchText = normalizeQueryValue(search)?.trim() ?? "";
+    const pageNumber = parsePositiveInt(normalizeQueryValue(page), 1, 100000);
+    const pageSize = parsePositiveInt(normalizeQueryValue(limit), 10, 100);
+
+    console.log({ request: requestStatus, search: searchText, page: pageNumber, limit: pageSize });
+
+    const basePipeline = [
+      ...(requestStatus &&
+      requestStatus !== "all" &&
+      VALID_PICKUP_REQUEST_STATUSES.has(requestStatus)
+        ? [{ $match: { request: requestStatus } }]
+        : []),
+      {
+        $set: {
+          customerId: {
+            $toObjectId: "$customerId",
+          },
         },
       },
-    },
-    {
-      $lookup: {
-        from: "user",
-        localField: "customerId",
-        foreignField: "_id",
-        as: "customer",
+      {
+        $lookup: {
+          from: "user",
+          localField: "customerId",
+          foreignField: "_id",
+          as: "customer",
+        },
       },
-    },
-    {
-      $unwind: "$customer",
-    },
-    {
-      $set: {
-        customerName: "$customer.name",
+      {
+        $unwind: "$customer",
       },
-    },
-    {
-      $unset: ["customerId", "customer"],
-    },
-  ];
-  const result = await dbPickUpRequest.aggregate(pipeline).toArray();
-  res.send(result);
+      {
+        $set: {
+          customerName: "$customer.name",
+        },
+      },
+      {
+        $unset: ["customerId", "customer"],
+      },
+    ];
+
+    const escapedSearch = searchText ? escapeRegex(searchText) : "";
+    if (escapedSearch) {
+      basePipeline.push({
+        $match: {
+          $or: [
+            { customerName: { $regex: escapedSearch, $options: "i" } },
+            { requestNumber: { $regex: escapedSearch, $options: "i" } },
+            {
+              $expr: {
+                $regexMatch: {
+                  input: { $toString: "$_id" },
+                  regex: escapedSearch,
+                  options: "i",
+                },
+              },
+            },
+            {
+              $expr: {
+                $regexMatch: {
+                  input: { $substrBytes: [{ $toString: "$_id" }, 18, 6] },
+                  regex: escapedSearch,
+                  options: "i",
+                },
+              },
+            },
+          ],
+        },
+      });
+    }
+
+    const pipeline = [
+      ...basePipeline,
+      {
+        $facet: {
+          data: [
+            { $sort: { createdAt: -1, _id: -1 } },
+            { $skip: (pageNumber - 1) * pageSize },
+            { $limit: pageSize },
+          ],
+          totalCount: [{ $count: "count" }],
+        },
+      },
+    ];
+
+    const [facet] = await dbPickUpRequest.aggregate(pipeline).toArray();
+    const data = facet?.data ?? [];
+    const total = facet?.totalCount?.[0]?.count ?? 0;
+
+    res.send({
+      data,
+      total,
+      page: pageNumber,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    });
+  } catch (error) {
+    console.error("Failed to get pickup requests:", error);
+    res.status(500).send({ message: "Failed to get pickup requests" });
+  }
 };
 
 const getPickupRequestDetails = async (req, res) => {
   const { id } = req.params;
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).send({ message: "Invalid request id" });
+  }
 
   const pipeline = [
     {

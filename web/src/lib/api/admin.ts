@@ -26,8 +26,8 @@ export const getOperators = async () => {
   return res.json();
 };
 
-export const getAllPickupRequest = async () => {
-  const api = `${BASE_URL}/api/admin/pickup-requests`;
+export const getAllPickupRequest = async (query = "") => {
+  const api = `${BASE_URL}/api/admin/pickup-requests${query ? `?${query}` : ""}`;
   const res = await authFetch(api);
   return res.json();
 };
