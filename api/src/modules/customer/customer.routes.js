@@ -31,3 +31,7 @@ import customerController from "./customer.controller.js";
  custormerRouter.patch("/profile/:id",customerController.updateProfile )
 
 
+ // recycle
+ custormerRouter.get("/recycleDetails/:id", customerController.recycleDetails)
+
+

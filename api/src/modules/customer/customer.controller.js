@@ -8,6 +8,7 @@ const dbCatagory = db.collection("categories");
 const dbServiceAreas = db.collection("services-area");
 const dbPaymentRecord = db.collection("payments");
 const dbNotifications = db.collection("notifications");
+const dbRecycleDetails = db.collection("recycleRecords");
 
 const VALID_SSL_STATUSES = new Set(["VALID", "VALIDATED"]);
 
@@ -349,6 +350,17 @@ const allPayments = async (req, res) => {
   res.send(result);
 };
 
+const recycleDetails = async (req, res)=>{
+  const {id}= req.params
+  console.log(id)
+  const result = await dbRecycleDetails.findOne({_id: new ObjectId(id)})
+  res.send(result)
+
+  //  console.log("NEW CONTROLLER RUNNING");
+
+  // res.send("NEW RESPONSE");
+}
+
 export default {
   addRequestPickup,
   getRequestPickup,
@@ -363,4 +375,5 @@ export default {
   myProfile,
   updateProfile,
   allPayments,
+  recycleDetails
 };

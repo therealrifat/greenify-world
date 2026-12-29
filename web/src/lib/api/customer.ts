@@ -57,3 +57,10 @@ export const customerPayments = async (userId:string) =>{
 //   const res = await authFetch(api)
 //   return res.json()
 // }
+
+export const recycleDetails = async (userId:string) =>{
+  const api = `${BASE_URL}/api/customer/recycleDetails/${userId}`
+  const res = await authFetch(api)
+  return res.json()
+}
+

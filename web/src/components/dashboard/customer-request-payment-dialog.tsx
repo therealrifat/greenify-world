@@ -53,7 +53,7 @@ export function CustomerRequestPaymentDialog({
       requestId: request._id,
     };
 
-    console.log("Pay now:", payload);
+    // console.log("Pay now:", payload);
 
     try {
       setIsPaying(true);

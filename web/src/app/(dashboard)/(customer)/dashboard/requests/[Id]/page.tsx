@@ -3,6 +3,7 @@ import { ArrowLeft, Plus } from "lucide-react";
 
 import { StatusBadge } from "@/components/dashboard/request-status-badge";
 import { CustomerRequestPaymentDialog } from "@/components/dashboard/customer-request-payment-dialog";
+import { RecycleSummaryCard } from "@/components/dashboard/recycle-summary-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -17,7 +18,8 @@ import {
 
 import { formatCurrency } from "@/lib/request-pickup";
 import type { PickupRequestRecord } from "@/type/customer";
-import { requestPickupDetails } from "@/lib/api/customer";
+import { recycleDetails, requestPickupDetails } from "@/lib/api/customer";
+
 import { formatDates, formatId } from "../page";
 
 const REQUEST_STATUS_FLOW = [
@@ -352,6 +354,11 @@ const RequestDetails = async ({
     return <RequestNotFound />;
   }
 
+  const recycleSummary =
+    request.request === "COMPLETED"
+      ? await recycleDetails(request._id)
+      : undefined;
+
   return (
     <div className="space-y-6">
       <div className="space-y-4">
@@ -385,6 +392,7 @@ const RequestDetails = async ({
 
       <PickupDetailsCard request={request} />
       <WasteBreakdownCard request={request} />
+      {recycleSummary ? <RecycleSummaryCard summary={recycleSummary} /> : null}
       <div className="flex justify-end">
         <div className="w-full lg:max-w-xl">
           <ActionsCard request={request} />
