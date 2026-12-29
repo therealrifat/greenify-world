@@ -10,6 +10,16 @@
 
 export type RequestStatus = (typeof REQUEST_STATUS_FLOW)[number];
 
+export const PICKUP_REQUEST_STATUS_OPTIONS = [
+  { value: "all", label: "All statuses" },
+  ...REQUEST_STATUS_FLOW.map((status) => ({
+    value: status,
+    label: formatPickupStatusLabel(status),
+  })),
+] as const;
+
+export type PickupRequestStatusOption = (typeof PICKUP_REQUEST_STATUS_OPTIONS)[number];
+
 export function formatPickupDate(value?: string | null) {
   if (!value) return "—";
 

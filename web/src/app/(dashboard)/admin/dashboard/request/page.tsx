@@ -1,31 +1,38 @@
 import { ManageRequestsTable } from "@/components/dashboard/manage-requests-table";
+import { PickupRequestFilters } from "@/components/dashboard/pickup-request-filters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { getAllPickupRequest } from "@/lib/api/admin";
+import { PICKUP_REQUEST_STATUS_OPTIONS } from "@/lib/pickup-request-format";
+import { getSearchParamValue, type SearchParamRecord } from "@/lib/search-params";
 import { toArray } from "@/lib/utils";
 import type { AdminPickupRequest } from "@/type/customer";
 
-const REQUEST_STATUS_OPTIONS = [
-  { value: "all", label: "All statuses" },
-  { value: "REQUESTED", label: "Requested" },
-  { value: "APPROVED", label: "Approved" },
-  { value: "SCHEDULED", label: "Scheduled" },
-  { value: "COLLECTED", label: "Collected" },
-  { value: "AWAITING_PAYMENT", label: "Awaiting payment" },
-  { value: "PAID", label: "Paid" },
-  { value: "COMPLETED", label: "Completed" },
-] as const;
+type ManageRequestPageProps = {
+  searchParams?: Promise<SearchParamRecord>;
+};
 
-export default async function ManageRequest() {
+export default async function ManageRequest({
+  searchParams,
+}: ManageRequestPageProps) {
+  const resolvedSearchParams = (await searchParams) ?? {};
+  const search = getSearchParamValue(resolvedSearchParams.search)?.trim() ?? "";
+  const requestParam = getSearchParamValue(resolvedSearchParams.request) ?? "all";
+  const requestStatus = PICKUP_REQUEST_STATUS_OPTIONS.some(
+    (option) => option.value === requestParam,
+  )
+    ? requestParam
+    : "all";
+
   let pickupRequest: AdminPickupRequest[] = [];
   try {
+    // URL query params (`search`, `request`) are set for backend handling later.
+    // const result = await getAllPickupRequest({ search, request: requestStatus });
+    const pickupRequestQuery = new URLSearchParams({
+      ...(requestStatus !== "all" ? { request: requestStatus } : {}),
+      ...(search ? { search } : {}),
+    }).toString();
+    console.log(pickupRequestQuery);
+
     const result = await getAllPickupRequest();
     pickupRequest = toArray<AdminPickupRequest>(result);
   } catch {
@@ -51,38 +58,14 @@ export default async function ManageRequest() {
               </p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <label
-                  htmlFor="request-search"
-                  className="text-xs font-medium text-muted-foreground"
-                >
-                  Search
-                </label>
-                <Input
-                  id="request-search"
-                  placeholder="Search request number or name..."
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-muted-foreground">
-                  Request status
-                </label>
-                <Select defaultValue="all">
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="All statuses" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {REQUEST_STATUS_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
+            <PickupRequestFilters
+              key={`${requestStatus}|${search}`}
+              query={search}
+              status={requestStatus}
+              searchParamKey="search"
+              statusParamKey="request"
+              statusOptions={PICKUP_REQUEST_STATUS_OPTIONS}
+            />
           </div>
         </CardHeader>
         <CardContent className="p-0">
