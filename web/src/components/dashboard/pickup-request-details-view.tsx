@@ -4,10 +4,12 @@ import { ArrowLeft } from "lucide-react";
 import { CollectionRecordingProvider } from "@/components/dashboard/collection-recording-context";
 import { PickupDetailsCard } from "@/components/dashboard/pickup-details-card";
 import { PickupRequestNotFound } from "@/components/dashboard/pickup-request-not-found";
+import { RecycleSummaryCard } from "@/components/dashboard/recycle-summary-card";
 import { RequestTimeline } from "@/components/dashboard/request-timeline";
 import { WasteBreakdownCard } from "@/components/dashboard/waste-breakdown-card";
 import { Button } from "@/components/ui/button";
 import { formatRequestId } from "@/lib/pickup-request-format";
+import type { RecycleSummaryRecord } from "@/lib/demo/recycle-summary-data";
 import type { PickupRequestRecord } from "@/type/customer";
 
 type PickupRequestDetailsViewProps = {
@@ -17,6 +19,7 @@ type PickupRequestDetailsViewProps = {
   notFoundMessage: string;
   showCustomerName?: boolean;
   enableCollectionRecording?: boolean;
+  recycleSummary?: RecycleSummaryRecord | null;
   actions?: React.ReactNode;
 };
 
@@ -27,6 +30,7 @@ export function PickupRequestDetailsView({
   notFoundMessage,
   showCustomerName = false,
   enableCollectionRecording = false,
+  recycleSummary,
   actions,
 }: PickupRequestDetailsViewProps) {
   if (!request?._id) {
@@ -71,6 +75,7 @@ export function PickupRequestDetailsView({
 
       <PickupDetailsCard request={request} showCustomerName={showCustomerName} />
       <WasteBreakdownCard request={request} />
+      {recycleSummary ? <RecycleSummaryCard summary={recycleSummary} /> : null}
 
       {actions ? (
         <div className="flex justify-end">
