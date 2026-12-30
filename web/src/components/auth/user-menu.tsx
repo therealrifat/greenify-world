@@ -15,16 +15,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
+import { getProfileHref } from "@/lib/dashboard";
 
 type UserMenuProps = {
   user: {
     name?: string | null;
     email?: string | null;
   };
+  role?: string | null;
   onNavigate?: () => void;
 };
 
-export function UserMenu({ user, onNavigate }: UserMenuProps) {
+export function UserMenu({ user, role, onNavigate }: UserMenuProps) {
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const displayName = user.name?.trim() || "Greenify user";
@@ -68,7 +70,7 @@ export function UserMenu({ user, onNavigate }: UserMenuProps) {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            render={<Link href="/profile" onClick={onNavigate} />}
+            render={<Link href={getProfileHref(role)} onClick={onNavigate} />}
             className="gap-2"
           >
             <UserRound />

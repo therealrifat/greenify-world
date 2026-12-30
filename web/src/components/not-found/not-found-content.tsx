@@ -50,7 +50,7 @@ export function NotFoundContent() {
   };
 
   return (
-    <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-4 py-16">
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-background px-4 py-16">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_42%),radial-gradient(circle_at_80%_75%,color-mix(in_oklab,var(--accent)_18%,transparent),transparent_30%),radial-gradient(circle_at_20%_80%,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_28%)]" />
         <motion.div

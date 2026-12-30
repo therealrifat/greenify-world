@@ -17,3 +17,17 @@ export function getDashboardHref(role?: string | null) {
 
   return ROLE_DASHBOARD_PATHS.customer;
 }
+
+const ROLE_PROFILE_PATHS = {
+  customer: "/dashboard/profile",
+  operator: "/operator/dashboard/profile",
+  admin: "/admin/dashboard/profile",
+} as const;
+
+export function getProfileHref(role?: string | null) {
+  if (isAppRole(role)) {
+    return ROLE_PROFILE_PATHS[role];
+  }
+
+  return ROLE_PROFILE_PATHS.customer;
+}

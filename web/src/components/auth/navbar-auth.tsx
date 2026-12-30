@@ -41,7 +41,11 @@ export function NavbarAuth({
         <LayoutDashboard className="size-4" />
         Dashboard
       </Link>
-      <UserMenu user={session.user} onNavigate={onNavigate} />
+      <UserMenu
+        user={session.user}
+        role={role ?? session.user.role}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 }
