@@ -17,7 +17,7 @@ adminRouter.delete('/category/:id', verifyToken, verifyAdmin, adminController.ca
 adminRouter.get("/service-area",verifyToken, verifyAdmin, adminController.getServicesArea)
 adminRouter.delete("/service-area/:id",verifyToken, verifyAdmin, adminController.deleteServiceArea)
 adminRouter.post("/service-area/",verifyToken, verifyAdmin, adminController.addServiceArea)
-adminRouter.patch("/service-area/:id",verifyToken, verifyAdmin, adminController.updateSeviceArea)
+adminRouter.patch("/service-area/:id",verifyToken, adminController.updateSeviceArea)
 
 // operator 
 adminRouter.get("/operators/", verifyToken, verifyAdmin, adminController.getOperators)
