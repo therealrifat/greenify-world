@@ -28,6 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { ImageUpload } from "@/components/upload/image-upload";
 import { authClient } from "@/lib/auth-client";
 import { profileUpdate } from "@/lib/actions/customer";
  export const formatId = (id: string) => {
@@ -45,6 +46,7 @@ export type CustomerProfile = {
   banned: boolean;
   phone: string;
   status?: string | null;
+  image?: string | null;
 };
 
 type CustomerProfileCardProps = {
@@ -104,12 +106,16 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(
+    profile.image ?? null,
+  );
   const { data: session } = authClient.useSession();
   const userId = session?.user?.id ?? "";
   const router = useRouter();
   const initial = profile.name.trim().charAt(0).toUpperCase() || "U";
   const status = profile.status?.trim() || "unknown";
   const isActive = status.toLowerCase() === "active";
+  const isCustomer = profile.role?.trim().toLowerCase() === "customer";
   const handleLogout = async () => {
     setIsSigningOut(true);
 
@@ -127,7 +133,7 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
       phone,
     };
 
-    console.log("Update profile:", payload);
+    console.log("Update profile:", payload,"image url",avatarUrl );
 
     try {
       setIsUpdating(true);
@@ -149,8 +155,17 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
       <CardHeader className="gap-6 border-b bg-linear-to-r from-primary/10 via-background to-background">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-2xl font-semibold text-primary-foreground shadow-sm">
-              {initial}
+            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary text-2xl font-semibold text-primary-foreground shadow-sm">
+              {avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- arbitrary uploaded image URL
+                <img
+                  src={avatarUrl}
+                  alt={`${profile.name}'s profile photo`}
+                  className="size-full object-cover"
+                />
+              ) : (
+                initial
+              )}
             </div>
             <div className="space-y-1">
               <CardTitle className="text-2xl">{profile.name}</CardTitle>
@@ -195,6 +210,25 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
             value={formatLabel(status)}
           />
         </div>
+
+        {isCustomer ? (
+          <>
+            <Separator />
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold">Profile photo</h2>
+                <p className="text-sm text-muted-foreground">
+                  Upload a new profile picture for your account.
+                </p>
+              </div>
+              <ImageUpload
+                label="Profile image"
+                value={avatarUrl}
+                onUploadSuccess={setAvatarUrl}
+              />
+            </div>
+          </>
+        ) : null}
 
         <Separator />
       </CardContent>
