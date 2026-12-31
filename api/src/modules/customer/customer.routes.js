@@ -26,8 +26,8 @@ import verifyAdmin from './../../middleware/verifyAdmin.js';
 
 
 
- custormerRouter.post("/pay-now",verifyToken, verifyCustomer, customerController.payNow )
- custormerRouter.post("/success", verifyToken, verifyCustomer, customerController.success )
+ custormerRouter.post("/pay-now", customerController.payNow )
+ custormerRouter.post("/success",customerController.success )
  custormerRouter.post("/fail",customerController.fail )
  custormerRouter.post("/cancel",customerController.cancel )
  custormerRouter.get("/profile/:id",verifyToken ,customerController.myProfile )
