@@ -31,7 +31,10 @@ type CategoryFormPayload = {
 
 const DEMO_CATEGORY_IMAGE_URL = "/img/logo.png"
 
-function getCategoryFormPayload(form: HTMLFormElement): CategoryFormPayload {
+function getCategoryFormPayload(
+  form: HTMLFormElement,
+  imageUrl: string | null,
+): CategoryFormPayload {
   const formData = new FormData(form)
   const statusValue = String(formData.get("status") ?? "active")
 
@@ -40,19 +43,20 @@ function getCategoryFormPayload(form: HTMLFormElement): CategoryFormPayload {
     description: String(formData.get("description") ?? ""),
     pricePerKg: Number(formData.get("pricePerKg") ?? 0),
     status: statusValue === "inactive" ? "inactive" : "active",
-    imageUrl: DEMO_CATEGORY_IMAGE_URL,
+    imageUrl: imageUrl ?? DEMO_CATEGORY_IMAGE_URL,
     createdAt: new Date().toISOString()
   }
 }
 
 export function AddCategoryDialog() {
   const [open, setOpen] = useState(false)
+  const [imageUrl, setImageUrl] = useState<string | null>(null)
   const router = useRouter()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const payload = getCategoryFormPayload(event.currentTarget)
+    const payload = getCategoryFormPayload(event.currentTarget, imageUrl)
 
     try {
       await addCategories(payload)
@@ -66,7 +70,13 @@ export function AddCategoryDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen)
+        if (nextOpen) setImageUrl(null)
+      }}
+    >
       <DialogTrigger
         render={
           <Button type="button">
@@ -82,7 +92,11 @@ export function AddCategoryDialog() {
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
-          <CategoryFormFields idPrefix="add-category" />
+          <CategoryFormFields
+            idPrefix="add-category"
+            imageUrl={imageUrl}
+            onImageUploadSuccess={setImageUrl}
+          />
 
           <DialogFooter>
             <DialogClose

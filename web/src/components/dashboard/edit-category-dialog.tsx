@@ -26,6 +26,7 @@ type EditCategoryDialogProps = {
 
 export function EditCategoryDialog({ category }: EditCategoryDialogProps) {
   const [open, setOpen] = useState(false)
+  const [imageUrl, setImageUrl] = useState<string | null>(category.imageUrl)
   const router = useRouter()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -40,7 +41,7 @@ export function EditCategoryDialog({ category }: EditCategoryDialogProps) {
       description: String(formData.get("description") ?? ""),
       pricePerKg: Number(formData.get("pricePerKg") ?? 0),
       status: statusValue === "inactive" ? "inactive" : "active",
-      imageUrl: category.imageUrl,
+      imageUrl: imageUrl ?? category.imageUrl,
     }
 
     try {
@@ -55,7 +56,13 @@ export function EditCategoryDialog({ category }: EditCategoryDialogProps) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen)
+        if (nextOpen) setImageUrl(category.imageUrl)
+      }}
+    >
       <DialogTrigger
         render={
           <Button
@@ -85,7 +92,8 @@ export function EditCategoryDialog({ category }: EditCategoryDialogProps) {
               status: category.status,
               imageUrl: category.imageUrl,
             }}
-            showImagePreview
+            imageUrl={imageUrl}
+            onImageUploadSuccess={setImageUrl}
           />
 
           <DialogFooter>

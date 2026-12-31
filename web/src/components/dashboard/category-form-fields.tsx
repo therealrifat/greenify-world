@@ -1,7 +1,6 @@
 "use client"
 
-import Image from "next/image"
-
+import { ImageUpload } from "@/components/upload/image-upload"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -25,19 +24,20 @@ export type CategoryFormValues = {
 type CategoryFormFieldsProps = {
   idPrefix: string
   values?: Partial<CategoryFormValues>
-  showImagePreview?: boolean
+  imageUrl?: string | null
+  onImageUploadSuccess?: (imageUrl: string) => void
 }
 
 export function CategoryFormFields({
   idPrefix,
   values,
-  showImagePreview = false,
+  imageUrl,
+  onImageUploadSuccess,
 }: CategoryFormFieldsProps) {
   const nameId = `${idPrefix}-name`
   const descriptionId = `${idPrefix}-description`
   const priceId = `${idPrefix}-price`
   const statusId = `${idPrefix}-status`
-  const imageId = `${idPrefix}-image`
 
   return (
     <div className="space-y-4">
@@ -90,18 +90,12 @@ export function CategoryFormFields({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={imageId}>Image</Label>
-        {showImagePreview && values?.imageUrl && (
-          <Image
-            src={values.imageUrl}
-            alt={`${values.name ?? "Category"} preview`}
-            width={48}
-            height={48}
-            unoptimized
-            className="size-12 rounded-md object-cover ring-1 ring-border"
-          />
-        )}
-        <Input id={imageId} name="image" type="file" accept="image/*" />
+        <Label>Image</Label>
+        <ImageUpload
+          value={imageUrl ?? values?.imageUrl ?? null}
+          onUploadSuccess={onImageUploadSuccess}
+          label="Upload category image"
+        />
       </div>
     </div>
   )
