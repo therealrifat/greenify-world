@@ -16,7 +16,7 @@ const verifyToken = async (req, res, next) => {
 
   const token = authHeader.split(" ")[1];
 
-  console.log(token);
+
   if (!token) {
     res.send({ status: 401, message: "Unathorizations" });
     return;
