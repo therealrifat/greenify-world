@@ -38,7 +38,7 @@ export default async function ManageRequest({
       ...(search ? { search } : {}),
       ...(page > 1 ? { page: String(page) } : {}),
     }).toString();
-    console.log(pickupRequestQuery);
+
 
     const result = await getAllPickupRequest(pickupRequestQuery);
     pickupRequest = toArray<AdminPickupRequest>(result);

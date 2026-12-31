@@ -1,5 +1,6 @@
 import { Router } from "express";
 import adminController from "./admin.controller.js";
+import verifyToken from "../../middleware/verifyToken.js";
 
 export const adminRouter = Router()
 
@@ -25,7 +26,7 @@ adminRouter.patch("/operators/:id", adminController.updateOperator)
 
 // request 
 
-adminRouter.get("/pickup-requests/", adminController.getPickupRequests)
+adminRouter.get("/pickup-requests/", verifyToken, adminController.getPickupRequests)
 adminRouter.get("/pickup-request/:id", adminController.getPickupRequestDetails)
 adminRouter.patch("/pickup-request/op-assign/:id", adminController.assignOpPickupRequest)
 adminRouter.patch("/pickup-request/status/:id", adminController.pickupRequestAppRej)

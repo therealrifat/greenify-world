@@ -1,3 +1,4 @@
+"use server";
 import { protectedMutation } from "../core/api-client"
 import type { PickupRequestPayload } from "@/type/customer"
 
