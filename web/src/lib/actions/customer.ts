@@ -32,7 +32,7 @@ export const paymentRequest = async (data: PaymentRequestPayload) => {
 };
 export const profileUpdate = async (
   userId: string,
-  data: { name: string; phone: string },
+  data: { name?: string; phone?: string; image?: string | null },
 ) => {
   const api = `${BASE_URL}/api/customer/profile/${userId}`;
   const res = await protectedMutation(api, "PATCH", data);

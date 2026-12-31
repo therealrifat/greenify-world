@@ -110,12 +110,12 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
     profile.image ?? null,
   );
   const { data: session } = authClient.useSession();
-  const userId = session?.user?.id ?? "";
+  const userId = session?.user?.id ?? profile._id;
   const router = useRouter();
   const initial = profile.name.trim().charAt(0).toUpperCase() || "U";
   const status = profile.status?.trim() || "unknown";
   const isActive = status.toLowerCase() === "active";
-  const isCustomer = profile.role?.trim().toLowerCase() === "customer";
+
   const handleLogout = async () => {
     setIsSigningOut(true);
 
@@ -147,6 +147,19 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
       toast.error("Failed to update profile");
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const handleImageUploadSuccess = async (imageUrl: string) => {
+    setAvatarUrl(imageUrl);
+
+    try {
+      await profileUpdate(profile._id, { image: imageUrl });
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to save profile photo:", error);
+      setAvatarUrl(profile.image ?? null);
+      toast.error("Failed to save profile photo");
     }
   };
 
@@ -211,24 +224,20 @@ export function CustomerProfileCard({ profile }: CustomerProfileCardProps) {
           />
         </div>
 
-        {isCustomer ? (
-          <>
-            <Separator />
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <h2 className="text-base font-semibold">Profile photo</h2>
-                <p className="text-sm text-muted-foreground">
-                  Upload a new profile picture for your account.
-                </p>
-              </div>
-              <ImageUpload
-                label="Profile image"
-                value={avatarUrl}
-                onUploadSuccess={setAvatarUrl}
-              />
-            </div>
-          </>
-        ) : null}
+        <Separator />
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold">Profile photo</h2>
+            <p className="text-sm text-muted-foreground">
+              Upload a new profile picture for your account.
+            </p>
+          </div>
+          <ImageUpload
+            label="Profile image"
+            value={avatarUrl}
+            onUploadSuccess={handleImageUploadSuccess}
+          />
+        </div>
 
         <Separator />
       </CardContent>

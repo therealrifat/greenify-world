@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ImageUpload } from "@/components/upload/image-upload";
 import {
   getCollectionRowKey,
   getFinalCollectionFee,
@@ -230,6 +231,10 @@ export function PickupRequestStatusCard({
           <div className="space-y-3 border-t pt-6">
             {isRecording ? (
               <>
+                <div className="space-y-2">
+                  <Label>Collection proof</Label>
+                  <ImageUpload label="Upload proof" />
+                </div>
                 <Button
                   type="button"
                   className="w-full"
