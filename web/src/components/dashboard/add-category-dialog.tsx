@@ -26,6 +26,7 @@ type CategoryFormPayload = {
   pricePerKg: number
   status: CategoryStatus
   imageUrl: string
+  createdAt: string
 }
 
 const DEMO_CATEGORY_IMAGE_URL = "/img/logo.png"
@@ -40,6 +41,7 @@ function getCategoryFormPayload(form: HTMLFormElement): CategoryFormPayload {
     pricePerKg: Number(formData.get("pricePerKg") ?? 0),
     status: statusValue === "inactive" ? "inactive" : "active",
     imageUrl: DEMO_CATEGORY_IMAGE_URL,
+    createdAt: new Date().toISOString()
   }
 }
 

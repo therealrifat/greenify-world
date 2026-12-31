@@ -8,5 +8,6 @@ export type Category = {
   imageUrl: string;
   status: CategoryStatus;
   acceptedExamples?: string[];
+
 };
 

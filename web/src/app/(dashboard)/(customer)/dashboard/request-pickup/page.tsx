@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { CategoryPicker } from "@/components/dashboard/category-picker";
+import { CategoryPickerSkeleton } from "@/components/dashboard/category-picker-skeleton";
 import { CategoryQuantityForm } from "@/components/dashboard/category-quantity-form";
 import { PickupInformationForm } from "@/components/dashboard/pickup-information-form";
 import { PickupStepper } from "@/components/dashboard/pickup-stepper";
@@ -35,6 +36,7 @@ const INITIAL_PICKUP_INFO: PickupInformation = {
 const RequestPickUp = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [areas, setAreas] = useState<ServiceArea[]>([]);
+  const [isLoadingOptions, setIsLoadingOptions] = useState(true);
   const [step, setStep] = useState(CATEGORY_STEP);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, string>>({});
@@ -47,16 +49,29 @@ const RequestPickUp = () => {
   const userId = session?.user.id;
 
   useEffect(() => {
+    let cancelled = false;
+
     async function fetchPickupOptions() {
-      const [categoryResult, areaResult] = await Promise.all([
-        activeCategory(),
-        activeAreas(),
-      ]);
-      setCategories(categoryResult);
-      setAreas(areaResult);
+      try {
+        const [categoryResult, areaResult] = await Promise.all([
+          activeCategory(),
+          activeAreas(),
+        ]);
+        if (cancelled) return;
+        setCategories(categoryResult);
+        setAreas(areaResult);
+      } catch (error) {
+        console.error("Failed to load pickup options:", error);
+        if (!cancelled) toast.error("Failed to load pickup options");
+      } finally {
+        if (!cancelled) setIsLoadingOptions(false);
+      }
     }
 
     fetchPickupOptions();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const selectedCategories = categories.filter((category) =>
@@ -110,15 +125,26 @@ const RequestPickUp = () => {
 
       {step === CATEGORY_STEP && (
         <div className="space-y-4">
-          <CategoryPicker
-            categories={categories}
-            selectedIds={selectedIds}
-            onSelectionChange={setSelectedIds}
-          />
+          {isLoadingOptions ? (
+            <CategoryPickerSkeleton />
+          ) : categories.length === 0 ? (
+            <div className="rounded-xl border bg-muted/20 px-6 py-10 text-center">
+              <p className="text-sm font-medium">No active categories available</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Please check back later or contact support.
+              </p>
+            </div>
+          ) : (
+            <CategoryPicker
+              categories={categories}
+              selectedIds={selectedIds}
+              onSelectionChange={setSelectedIds}
+            />
+          )}
           <div className="flex justify-end">
             <Button
               onClick={() => setStep(QUANTITY_STEP)}
-              disabled={selectedIds.length === 0}
+              disabled={isLoadingOptions || selectedIds.length === 0}
             >
               Next: Estimated quantity
             </Button>
