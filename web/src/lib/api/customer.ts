@@ -1,7 +1,7 @@
 "use server"
 import type { ServiceArea } from "@/lib/areas";
 import type { Category } from "@/lib/categories";
-import { authFetch } from "../core/session-server";
+import { authFetch } from "../core/api-client";
 
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;

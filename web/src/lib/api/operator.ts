@@ -1,5 +1,5 @@
 import type { OperatorPickupRequest, RecyclingRecord } from "@/type/customer";
-import { authFetch } from "../core/session-server";
+import { authFetch } from "../core/api-client";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 

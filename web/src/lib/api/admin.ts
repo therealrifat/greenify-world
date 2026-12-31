@@ -1,4 +1,4 @@
-import { authFetch } from "../core/session-server";
+import { authFetch } from "../core/api-client";
 import type { ActiveOperatorOption } from "@/type/operator";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;

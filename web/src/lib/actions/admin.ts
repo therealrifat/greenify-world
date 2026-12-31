@@ -1,7 +1,7 @@
 "use server";
 import { AreaFormValues } from "@/components/dashboard/area-form-fields";
 import { Category } from "../categories";
-import { protectedMutation } from "../core/session-server";
+import { protectedMutation } from "../core/api-client";
 import { Operator } from "@/type/operator";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;

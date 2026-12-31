@@ -1,10 +1,14 @@
 import { AdminDashboardCharts } from "@/components/dashboard/admin-dashboard-charts";
 import { AdminDashboardSummaryCards } from "@/components/dashboard/admin-dashboard-summary-cards";
 import { getDashbordCharts, getDashbordSummary } from "@/lib/api/admin";
+import { getUserSessionServer } from "@/lib/core/session-server";
+
 
 const AdminDashboard = async () => {
   const adminDashboradSummary = await getDashbordSummary();
   const adminDashboradChart = await getDashbordCharts();
+  const session = await getUserSessionServer()
+  console.log("my session ",session)
 
   return (
     <div className="space-y-6">
