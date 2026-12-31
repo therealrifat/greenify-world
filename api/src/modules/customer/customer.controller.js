@@ -54,7 +54,7 @@ const addRequestPickup = async (req, res) => {
 const getRequestPickup = async (req, res) => {
   const { id } = req.params;
   const body = { customerId: id };
-  const result = await requestPickup.find(body).toArray();
+  const result = await requestPickup.find(body).sort({ createdAt: -1 }).toArray();
   res.send(result);
 };
 const getRequestPickupDetails = async (req, res) => {
