@@ -16,7 +16,6 @@ import { SiteHero } from "@/components/home/site-hero";
 import { WasteCategoryCarousel } from "@/components/home/waste-category-carousel";
 import { WhyChooseUsSection } from "@/components/home/why-choose-us-section";
 import { WHY_CHOOSE_US_BENEFITS } from "@/components/home/why-choose-us-content";
-import { DEMO_ACTIVE_CATEGORIES } from "@/lib/demo-categories";
 import { publicActiveCategory } from "@/lib/api/public";
 
 const HERO_IMAGE =

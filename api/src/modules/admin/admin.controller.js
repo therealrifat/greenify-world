@@ -49,7 +49,7 @@ const addCategories = async (req, res) => {
 };
 
 const getCategories = async (req, res) => {
-  const result = await dbCatagory.find().toArray();
+  const result = await dbCatagory.find().sort({ createdAt: -1 }).toArray();
   res.send(result);
 };
 const getSingleCategory = async (req, res) => {
